@@ -26,7 +26,7 @@
 
 ## 2. Pre-requisites
 
-Same as the [short talk](../../short-talks/from-click-to-terminal/README.md#2-pre-requisites): Claude Code with the `postman@claude-plugins-official` plugin, the Postman CLI (1.85.0 in the rehearsal, 1.86.0 was announced), `git`, and `gh` authenticated with access to the `Postman-Devrel` organization (create repo, push, PR; `delete_repo` for teardown). The template repo `Postman-Devrel/healthcare-transport-template` must exist.
+Same as the [short talk](../../short-talks/from-click-to-terminal/README.md#2-pre-requisites): Claude Code with the `postman@claude-plugins-official` plugin, the Postman CLI (1.94.0 in the rehearsal), `git`, and `gh` authenticated with access to the `Postman-Devrel` organization (create repo, push, PR; `delete_repo` for teardown). The template repo `Postman-Devrel/healthcare-transport-template` must exist.
 
 Booth additions:
 
@@ -60,16 +60,16 @@ It opens this cut's deck, `presentation/index.html` (5 slides, `F` for fullscree
 
 The point of preparing only the repo: the visitor must see the chain start from a bare spec. Nothing in the chain is pre-run. The only thing that runs in the background is the CI, after the push: talk over it.
 
-**Time reality.** The rehearsal numbers are: init 7.8 s, collection 4.3 s, mock 4.1 s, run 5 s, CI run 19 s (green, observed after a 45 s wait). That is about 21 s of CLI commands plus the CI run. **It excludes the agent's own time** (reading, editing, writing the workflow, committing), which was **not measured**. So the 6 minutes below are a budget to hold yourself to, not a duration anyone has timed. Do the full run once before the first session and write your own number here: `____`.
+**Time reality.** The rehearsal numbers are: init 4.6 s, collection 0.7 s, mock 0.6 s, run 3 s, CI run 16 s (green, observed after a 45 s wait; CLI 1.94.0, 2026-11-28). That is about 9 s of CLI commands plus the CI run. **It excludes the agent's own time** (reading, editing, writing the workflow, committing), which was **not measured**. So the 6 minutes below are a budget to hold yourself to, not a duration anyone has timed. Do the full run once before the first session and write your own number here: `____`.
 
 ### Pre-demo checklist
 
 - [ ] `./scripts/setup.sh` ended with no `[FAIL]`; note the clone path and the repo name
 - [ ] This folder's deck open on slide 1, fullscreen; the short talk's deck tab closed
 - [ ] Terminal in the clone, `claude` running, plugin loaded, large font (`Cmd+=`)
-- [ ] `ls -A` in the clone shows only the spec (and `.git`). `.postman/`, `postman/`, `AGENTS.md` and `.opencode/` appear at `init`.
+- [ ] `ls -A` in the clone shows `.claude/` (the template's plugin settings), `README.md`, `openapi.yaml` and `.git`. `.postman/`, `postman/` and `AGENTS.md` appear at `init`.
 - [ ] Tab 1: the created repo (no PR yet). Tab 2: **backup**, the rehearsal PR <https://github.com/Postman-Devrel/healthcare-transport-rehearsal-2/pull/1> (run green in 16 s, 2026-11-28, CLI 1.94.0). **Check that it still loads: that repo was created by hand for the rehearsal** (see [Tear down](#5-tear-down--reset)). Tab 3: PR #9 of `healthcare-appointments`, only for questions.
-- [ ] `postman --version` is 1.85.0 or later; ignore the "new version" notice
+- [ ] `postman --version` is 1.94.0 (the rehearsed version) or later; ignore the "new version" notice
 
 ---
 
@@ -110,17 +110,16 @@ Four acts, ~10 minutes. The talk track is verbatim (blockquotes); the click trac
 #### 3b. `postman init` (~45 s)
 
 - **Do:** `Set this repo up for Postman. Local only, no cloud.`
-- **Command that works:** `postman init --json -y` [7.8 s].
-- **Show:** `ls -A`: `.postman/resources.yaml` (`workspace.id` is empty), `postman/` with 16 skills, `AGENTS.md`, `.opencode/`.
+- **Command that works:** `postman init --json -y` [4.6 s].
+- **Show:** `ls -A`: `.postman/resources.yaml` (`workspace.id` is empty when you are logged out), `postman/` with 20 skills, `AGENTS.md`.
 
-> "`workspace.id` is empty: local, nothing in the cloud. Those skills in `postman/skills/` are the agent's know-how, committed. Anyone's agent that opens this repo gets them."
+> "`workspace.id` is empty: local, nothing in the cloud (true logged out; logged in, CLI 1.94.0 creates a personal cloud workspace, see the short talk's trap). Those skills in `postman/skills/` are the agent's know-how, committed. Anyone's agent that opens this repo gets them."
 
-> **Trap, `--no-cloud`.** The `bootstrap` skill cites `postman init --json --no-cloud`; CLI 1.85.0 refuses it. If the agent tries it, it recovers with `postman init --json -y`. Say it out loud: it is a real finding, and the skill's own rule is to run `-h` first.
-> **Trap, `.opencode/`.** `init` creates it (`opencode.json`, `package.json`, `node_modules`). It will be in `ls -A`. Expected.
+> **Trap, `--no-cloud` (not seen with plugin 2.3.0).** Older `bootstrap` skills cited `postman init --json --no-cloud`; CLI 1.94.0 still refuses it. If the agent tries it, it recovers with `postman init --json -y`. The skill's own rule is to run `-h` first.
 
 #### 3c. The collection, then the tests (~1 min 45 s)
 
-- **Do:** `Generate the Postman collection from the spec.` Command: `postman spec generate collection ./openapi.yaml -n "Transport API"` [4.3 s]: 4 requests with examples, v3 YAML.
+- **Do:** `Generate the Postman collection from the spec.` Command: `postman spec generate collection ./openapi.yaml -n "Transport API"` [0.7 s]: 4 requests with examples, v3 YAML.
 - **Show:** open one request file. **There is no assertion.**
 
 > "Generating a collection is not testing. Four requests, zero assertions: this can only fail if the server is down."
@@ -132,8 +131,8 @@ Four acts, ~10 minutes. The talk track is verbatim (blockquotes); the click trac
 
 #### 3d. The mock, and the tests against it (~1 min 15 s)
 
-- **Do:** `Generate a mock from the spec and run the tests against it.` Commands: `postman mock generate ./openapi.yaml -n "Transport mock" --port 4500` [4.1 s], then `postman collection run "postman/collections/Transport API" --use-mock '{{baseUrl}} mock:./postman/mocks/transport-mock'` [5 s].
-- **Show:** the run output: **4 requests, 4 assertions, 0 failures** in the rehearsal.
+- **Do:** `Generate a mock from the spec and run the tests against it.` Commands: `postman mock generate ./openapi.yaml -n "Transport mock" --port 4500` [0.6 s], then `postman collection run "postman/collections/Transport API" --use-mock '{{baseUrl}} mock:./postman/mocks/transport-mock'` [3 s].
+- **Show:** the run output: **4 requests, 8 assertions, 0 failures** in the rehearsal.
 
 > **If you are behind:** merge 3c's test step and 3d into a single prompt (`Add tests to every request, generate a mock from the spec and run the tests against it`). **That merged prompt was never run.**
 
@@ -147,9 +146,9 @@ Four acts, ~10 minutes. The talk track is verbatim (blockquotes); the click trac
 
 #### 3f. The CI run (~15 s of your time; the run is short)
 
-- **Show:** the PR in the browser, then the **Actions** run "API checks". Rehearsal: **green, 19 s in all**, observed after a 45 s wait.
+- **Show:** the PR in the browser, then the **Actions** run "API checks". Rehearsal: **green, 16 s in all**, observed after a 45 s wait.
 - Talk over the wait with act 4's first sentence; do not stare at the spinner.
-- **If it is slow or red at the 8-minute mark:** switch to the backup tab (the rehearsal PR, green in 19 s) and **say it is the rehearsal's**. **Do not merge.**
+- **If it is slow or red at the 8-minute mark:** switch to the backup tab (the rehearsal PR, green in 16 s) and **say it is the rehearsal's**. **Do not merge.**
 
 ### Act 4: Close (~1.5 min)
 
@@ -193,15 +192,15 @@ The full table is in the [short talk's README](../../short-talks/from-click-to-t
 
 | Issue | Fix |
 |---|---|
-| `postman init --json --no-cloud` fails | CLI 1.85.0 refuses it. Use `postman init --json -y`. |
-| `.opencode/` appears after `init` | Expected: `init` creates it. |
+| `postman init --json --no-cloud` fails | CLI 1.94.0 refuses it. Use `postman init --json -y`. |
+| `.opencode/` appears after `init` | Not created by CLI 1.94.0 (it was by 1.85.0): if you see it, the CLI is older, harmless. |
 | The generated collection has no tests | Expected. The tests are the agent's work (3c). |
 | A test fails against the mock on a property (`rides` vs `items`) | Fix the assertion, not the mock: the mock comes from the spec. |
 | `postman spec lint` fails: "Governance linting requires you to be logged in" | `--issueType=syntax` in CI. |
 | `-r junit` refused | v3 collections only support `cli`. Remove the reporter. |
 | The workflow wants a secret | The rehearsed one needs none. Remove any step that logs in (governance lint, workspace push). |
 | Push or PR looks like unrelated history | Work in the clone of the **created** repo, never push a clone of the template. |
-| The CI run is slow or red | Backup tab: the rehearsal PR, green in 19 s (say it is the rehearsal's). A red run caused by a known trap is a fair story. |
+| The CI run is slow or red | Backup tab: the rehearsal PR, green in 16 s (say it is the rehearsal's). A red run caused by a known trap is a fair story. |
 | The backup tab is a 404 | The rehearsal repo was deleted. Tell the visitor, show the Actions run of your own PR, or replay a run the day before. |
 | Venue Wi-Fi is down | No offline fallback for the CI part. Stay on the slides; show the local steps if you have a pre-made clone (not tested offline). |
 

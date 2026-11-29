@@ -29,7 +29,7 @@ use_case: >
   a Postman product, and the subject of another talk.
 primary_api:
   - "The Postman Claude Code plugin and `postman init`: the two paths a Postman skill takes to reach an agent"
-  - "Postman CLI (1.85.0 in the rehearsal), one command per step: postman init --json -y, postman spec generate collection, postman collection request update, postman mock generate, postman collection run --use-mock"
+  - "Postman CLI (1.94.0 in the rehearsal), one command per step: postman init --json -y, postman spec generate collection, postman collection request update, postman mock generate, postman collection run --use-mock"
   - "The ci-integration skill, which writes .github/workflows/api-checks.yml (contract lint with --issueType=syntax, collection lint, run against the mock, AI readiness)"
   - "The template repo: https://github.com/Postman-Devrel/healthcare-transport-template (transport-service, openapi.yaml only)"
   - "Advanced use, shown without live: https://github.com/Postman-Devrel/healthcare-appointments/pull/9 (a platform team's quality gate, gate v0.6.3)"
@@ -38,7 +38,7 @@ key_messages:
   - A coding agent doesn't need Postman's UI. It needs a command per step of the API engineering chain, and the Postman CLI is that.
   - An agent's Postman know-how lives in committed skills, not in a chat. The plugin puts them in a developer's own Claude Code; `postman init` commits the same skills into the repo.
   - Generating is not testing. The collection generated from the spec has no assertion; adding the tests, running them against a mock and wiring them in CI is the agent's work, one command per step.
-  - The whole chain stays in files and in git, from spec to green PR, with a local workspace and no cloud push. In the rehearsal the CI run took 19 s and needed no secret.
+  - The whole chain stays in files and in git, from spec to green PR, with a local workspace and no cloud push. In the rehearsal the CI run took 16 s and needed no secret.
   - It has a cost. The skills are files to keep current (the bootstrap skill cites an option the CLI refuses), the generated workflow tests the mock and not the running service, and a secret that is needed later stays in CI, out of the agent's sight.
   - A platform team can build much more on the same blocks, such as a quality gate that comments on every PR. That is its own use case, built with Postman, not a Postman product, and the subject of another talk.
 cta:
@@ -82,16 +82,17 @@ notes: >
   LOCAL WORKSPACE, NO CLOUD PUSH. `workspace.id` stays empty in
   `.postman/resources.yaml`. Say so when the file is on screen.
 
-  REHEARSAL FACTS (one rehearsal, CLI 1.85.0, plugin postman 2.0.1, commands
-  played one by one by Claude, see the README): init 7.8 s, collection 4.3 s,
-  mock 4.1 s, run 5 s (4 requests, 4 assertions), CI run green in 19 s
+  REHEARSAL FACTS (one rehearsal 2026-11-28, CLI 1.94.0, plugin postman 2.3.0, commands
+  played one by one by Claude, see the README): init 4.6 s, collection 0.7 s,
+  mock 0.6 s, run 3 s (4 requests, 8 assertions), CI run green in 16 s
   (https://github.com/Postman-Devrel/healthcare-transport-rehearsal-2/pull/1).
   Not measured: an agent doing the whole chain from one prompt (variability,
   total time), and a red CI run.
 
-  KNOWN TRAPS: `postman init --json -y` is the working command; the bootstrap
-  skill cites `--no-cloud`, which CLI 1.85.0 refuses. `postman init` creates
-  `.opencode/`. `spec lint` without a login fails, hence `--issueType=syntax`
+  KNOWN TRAPS: `postman init --json -y` is the working command; older bootstrap
+  skills cited `--no-cloud`, which CLI 1.94.0 still refuses (plugin 2.3.0 no
+  longer does). Logged in, `postman init` creates a personal cloud workspace.
+  `spec lint` without a login fails, hence `--issueType=syntax`
   in CI. The `junit` reporter is refused for v3 collections.
 
   THE INSTALL PATH IS NOT DECIDED. The CTA keeps `npx @postman/postman-plugin`;
