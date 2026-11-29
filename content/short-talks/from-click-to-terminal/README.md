@@ -42,7 +42,7 @@
 
 | Requirement | How to get it |
 |---|---|
-| **Claude Code, the Postman CLI, `git`, `gh`** | `setup.sh` checks them. The rehearsal used Postman CLI 1.85.0 (the CLI said 1.86.0 was available) and the plugin `postman` 2.0.1. |
+| **Claude Code, the Postman CLI, `git`, `gh`** | `setup.sh` checks them. The rehearsal (2026-11-28) used Postman CLI 1.94.0 and the plugin `postman` 2.3.0. |
 | **`gh` authenticated, with the right scopes** | `gh auth status`. You need to create a repo in the `Postman-Devrel` organization, push to it and open a PR. `teardown.sh` deletes the repo, which needs the `delete_repo` scope on your token. In the rehearsal the push of a workflow file worked with the usual token, no `workflow` scope needed. |
 | **The Postman plugin** | `postman@claude-plugins-official`, the plugin the talk is about. Your session uses it for the Postman work (`postman:api-engineer`, `postman:ci-integration`). |
 | **The template repo** | `Postman-Devrel/healthcare-transport-template`, marked as a template, with the spec only. Check it exists before presenting. |
@@ -76,9 +76,9 @@ It never merges anything.
 - [ ] `./scripts/setup.sh` finished with no `[FAIL]` lines; note the clone path and the repo name it printed
 - [ ] Deck open, fullscreen, on slide 1
 - [ ] Terminal 1 in the clone, large font (`Cmd+=`), running `claude` with the Postman plugin loaded
-- [ ] `ls -A` in the clone shows only the spec (and `.git`): no `.postman/`, no `postman/`, no `.opencode/`. They appear at `init`.
+- [ ] `ls -A` in the clone shows `.claude/` (the template's plugin settings), `README.md`, `openapi.yaml` and `.git`: no `.postman/`, no `postman/`, no `AGENTS.md`. They appear at `init`.
 - [ ] Browser tabs: the created repo (empty of PRs), the rehearsal PR #1, PR #9 of healthcare-appointments
-- [ ] `postman --version` is 1.85.0 or later; ignore the "new version" notice
+- [ ] `postman --version` is 1.94.0 (the rehearsed version) or later; ignore the "new version" notice
 - [ ] Optional dry run the day before, then `./scripts/teardown.sh`
 
 ---
@@ -132,18 +132,18 @@ Total: 25 minutes. The sum of the original plan (2 + 3 + 3 + 12 + 2 + 2 + 3) is 
 
 #### 4b. `postman init` (~1 min)
 
-- **Do:** ask your session: `Set this repo up for Postman. Local only, no cloud.` The command that worked is `postman init --json -y` [7.8 s].
-- **Show:** `ls -A` again: `.postman/resources.yaml` (the spec is linked; `workspace.id` is empty), `postman/` with 16 skills, `AGENTS.md`, and `.opencode/`.
+- **Do:** ask your session: `Set this repo up for Postman. Local only, no cloud.` The command that worked is `postman init --json -y` [4.6 s].
+- **Show:** `ls -A` again: `.postman/resources.yaml` (the spec is linked; `workspace.id` is empty when you are logged out, see the trap below), `postman/` with 20 skills and `AGENTS.md`.
 
-> "Two things. `workspace.id` is empty: this is the local, git-native workspace, nothing in the cloud. And those 16 skills in `postman/skills/` are the agent's know-how, committed. Any agent that opens this repo gets them. Yes, there's an `.opencode/` folder too: `init` sets that up as well."
+> "Two things. `workspace.id` is empty: this is the local, git-native workspace, nothing in the cloud. And those 20 skills in `postman/skills/` are the agent's know-how, committed. Any agent that opens this repo gets them."
 
-> **Trap, `--no-cloud`.** The `bootstrap` skill cites `postman init --json --no-cloud`. CLI 1.85.0 refuses that option. If the agent tries it, the CLI says so; it recovers with `postman init --json -y`. Don't hide it: it is a real finding (to report to the plugin team), and the skill's own rule is "Never invent a subcommand or a flag. Run -h first and believe it."
+> **Trap, `--no-cloud` (not seen with plugin 2.3.0).** Older versions of the `bootstrap` skill cited `postman init --json --no-cloud`; CLI 1.94.0 still answers `unknown option '--no-cloud'`. Plugin 2.3.0 no longer cites it, but if an agent tries it, it recovers with `postman init --json -y`. The skill's own rule is "Never invent a subcommand or a flag. Run -h first and believe it."
 
-> **Trap, `init` creates a cloud workspace when you are logged in (CLI 1.94.0, rehearsal of 2026-11-28).** `postman init --json -y` printed `workspace created ... visibility: personal` and wrote its id in `.postman/resources.yaml`; with CLI 1.85.0 `workspace.id` stayed empty. For the "local, nothing in the cloud" line to be true on stage, either run the demo shell logged out (`HOME=$(mktemp -d)`), or say it out loud. The rehearsal PR blanks that id before committing. Also seen in 1.94.0: AI readiness scored 60/100 (75 in 1.85.0, so the rehearsal workflow uses `--min-score 60`), and the generated folder is named `api/rides`, which `postman collection request update --folder` cannot select (the agent edits the request file instead).
+> **Trap, `init` creates a cloud workspace when you are logged in (CLI 1.94.0, rehearsal of 2026-11-28).** `postman init --json -y` printed `workspace created ... visibility: personal` and wrote its id in `.postman/resources.yaml`; with CLI 1.85.0, and with 1.94.0 when logged out (checked 2026-11-29: `workspace.id: ""`, 20 skills, no `.opencode/`), it stays empty. For the "local, nothing in the cloud" line to be true on stage, either run the demo shell logged out (`HOME=$(mktemp -d)`), or say it out loud. The rehearsal PR blanks that id before committing. Also seen in 1.94.0: AI readiness scored 60/100 (75 in 1.85.0, so the rehearsal workflow uses `--min-score 60`), and the generated folder is named `api/rides`, which `postman collection request update --folder` cannot select (the agent edits the request file instead).
 
 #### 4c. The collection, then the tests (~3 min)
 
-- **Do:** ask: `Generate the Postman collection from the spec.` The command: `postman spec generate collection ./openapi.yaml -n "Transport API"` [4.3 s]: 4 requests with examples, v3 YAML files under `postman/collections/`.
+- **Do:** ask: `Generate the Postman collection from the spec.` The command: `postman spec generate collection ./openapi.yaml -n "Transport API"` [0.7 s]: 4 requests with examples, v3 YAML files under `postman/collections/`.
 - **Show:** open one request file. Point out there is **no assertion**.
 
 > "Generating a collection is not testing. This one has four requests and zero assertions: it can only fail if the server is down."
@@ -156,8 +156,8 @@ Total: 25 minutes. The sum of the original plan (2 + 3 + 3 + 12 + 2 + 2 + 3) is 
 
 #### 4d. The mock, and the tests against it (~2 min)
 
-- **Do:** ask: `Generate a mock from the spec and run the tests against it.` Commands: `postman mock generate ./openapi.yaml -n "Transport mock" --port 4500` [4.1 s], which writes a static mock to `postman/mocks/transport-mock/`, then `postman collection run "postman/collections/Transport API" --use-mock '{{baseUrl}} mock:./postman/mocks/transport-mock'` [5 s].
-- **Show:** the run's output: **4 requests, 4 assertions, 0 failures** in the rehearsal.
+- **Do:** ask: `Generate a mock from the spec and run the tests against it.` Commands: `postman mock generate ./openapi.yaml -n "Transport mock" --port 4500` [0.6 s], which writes a static mock to `postman/mocks/transport-mock/`, then `postman collection run "postman/collections/Transport API" --use-mock '{{baseUrl}} mock:./postman/mocks/transport-mock'` [3 s].
+- **Show:** the run's output: **4 requests, 8 assertions, 0 failures** in the rehearsal.
 
 > "The mock comes from the contract, so the tests run against what the spec says, with no service running. Four requests, four assertions."
 
@@ -171,7 +171,7 @@ Total: 25 minutes. The sum of the original plan (2 + 3 + 3 + 12 + 2 + 2 + 3) is 
 
 #### 4f. The CI run (~1 min of talk, the run itself is short)
 
-- **Show:** the PR, then the **Actions** run, "API checks". In the rehearsal: **green, 19 s in all**, observed after a 45 s wait (CLI install 6 s, contract lint 1 s, collection lint 1 s, run against the mock 2 s, AI readiness 1 s).
+- **Show:** the PR, then the **Actions** run, "API checks". In the rehearsal: **green, 16 s in all**, observed after a 45 s wait (CLI install 4 s, contract lint 1 s, collection lint 2 s, run against the mock 2 s, AI readiness 2 s).
 
 > "Green, in under half a minute, and it needed no secret. Spec to PR, and everything is a file in git."
 
@@ -180,7 +180,7 @@ Total: 25 minutes. The sum of the original plan (2 + 3 + 3 + 12 + 2 + 2 + 3) is 
 
 ### Act 5: What it costs (~2 min)
 
-> "What did this cost? Three things. First, the skills are files: they age like code, and they can disagree with the CLI. You saw it: the bootstrap skill cites an option, `--no-cloud`, that CLI 1.85.0 refuses. Second, look at what the `ci-integration` skill wrote, and what it didn't. It lints the contract for syntax, lints the collection, runs the tests against the mock, and scores AI readiness. It doesn't do governance lint, which needs a login. It doesn't give you a junit report on a v3 collection. It doesn't push to a cloud workspace. And it tests the mock, not your running service. Third, secrets. This workflow needed none. The day you add governance lint or a workspace push, the key goes in your CI secrets, and the agent never sees it."
+> "What did this cost? Three things. First, the skills are files: they age like code, and they can disagree with the CLI. The bootstrap skill of an older plugin cited an option, `--no-cloud`, that the CLI refuses. Second, look at what the `ci-integration` skill wrote, and what it didn't. It lints the contract for syntax, lints the collection, runs the tests against the mock, and scores AI readiness. It doesn't do governance lint, which needs a login. It doesn't give you a junit report on a v3 collection. It doesn't push to a cloud workspace. And it tests the mock, not your running service. Third, secrets. This workflow needed none. The day you add governance lint or a workspace push, the key goes in your CI secrets, and the agent never sees it."
 
 - **Show:** no slide: stay on the PR or the terminal and say it.
 
@@ -243,8 +243,8 @@ Full reset between sessions:
 
 | Issue | Fix |
 |---|---|
-| `postman init --json --no-cloud` fails | The `bootstrap` skill cites that option; CLI 1.85.0 refuses it. Use `postman init --json -y`. Say so on stage (act 4b). |
-| `.opencode/` shows up in `ls -A` after `init` | Expected: `postman init` creates `.opencode/` (with `opencode.json`, `package.json`, `node_modules`) next to `AGENTS.md`, `postman/skills/` and `.postman/resources.yaml`. |
+| `postman init --json --no-cloud` fails | `unknown option` on CLI 1.94.0. Plugin 2.3.0 no longer cites it, older versions did. Use `postman init --json -y`. |
+| `.opencode/` shows up in `ls -A` after `init` | Not created by CLI 1.94.0 (it was by 1.85.0). If you see it, the CLI is older: harmless. |
 | The generated collection has no tests | Expected: `postman spec generate collection` writes 4 requests and **no assertion**. The tests are the agent's work (act 4c). |
 | A test fails against the mock on a property name (for example `rides` instead of `items`) | The assertion doesn't match the spec. Fix the assertion, not the mock: the mock is generated from the spec. In the rehearsal that is exactly what the run caught. |
 | `.postman/resources.yaml` doesn't list the collection after `spec generate collection` | Expected (no `collections` binding). Don't present the file as an index of the collections. |
@@ -253,7 +253,7 @@ Full reset between sessions:
 | The CI run needs a secret and fails without it | The rehearsed workflow needs none. If the agent added a step that logs in (governance lint, workspace push), remove that step; it is out of this demo. |
 | The push of the workflow file is refused | Rehearsal: it passed with the usual token. If it doesn't, check `gh auth status` and add the `workflow` scope. |
 | Pushing the clone of the template fails or shows unrelated history | A repo created from a template has its own history. Work in the clone of the **created** repo, never push a local clone of the template into it. |
-| The "new version available (1.86.0)" notice | Cosmetic: the rehearsal ran on 1.85.0. |
+| The "new version available" notice | Cosmetic: the rehearsal ran on 1.94.0. |
 | `setup.sh` or `teardown.sh` behaves differently from section 3 and 5 | Those sections describe the intended behaviour; the scripts are written separately. Trust the script's output and tell whoever maintains the README. |
 | The CI run is slow or red on stage | Switch to the backup tab (rehearsal PR #1) and say so, or keep a red run as the story (act 4f). |
 | `teardown.sh` can't delete the repo | The token lacks the `delete_repo` scope: `gh auth refresh -h github.com -s delete_repo`, then `gh repo delete Postman-Devrel/<repo>` by hand. |

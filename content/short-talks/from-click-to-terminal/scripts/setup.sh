@@ -88,7 +88,7 @@ if command -v postman >/dev/null 2>&1; then
   PM_OUT="$(postman --version 2>&1 || true)"
   echo "[OK]   Postman CLI version: $(printf '%s\n' "$PM_OUT" | head -n 1)"
   if printf '%s\n' "$PM_OUT" | tail -n +2 | grep -qiE 'newer|available|update'; then
-    echo "[WARN] A newer Postman CLI is available (not blocking, the demo was rehearsed on 1.85.0):"
+    echo "[WARN] A newer Postman CLI is available (not blocking, the demo was rehearsed on 1.94.0):"
     printf '%s\n' "$PM_OUT" | tail -n +2 | sed 's/^/         /'
   fi
 fi
@@ -217,13 +217,13 @@ Commit the changes on the current branch, push it, and open a pull request with
 a real description: what was generated, what the workflow checks, how it was
 verified locally. Don't merge.
 
-Then watch the run: gh run watch   (rehearsed at about 19 s of CI).
+Then watch the run: gh run watch   (rehearsed at about 16 s of CI).
 
 ------------------------------------------------------------------------------
 Points d'attention (rehearsal journal)
 ------------------------------------------------------------------------------
-  - \`postman init -y\`, NOT \`--no-cloud\` (the bootstrap skill cites it, the CLI refuses it).
-  - init creates .opencode/ (visible in \`ls -A\`): expected, say so.
+  - \`postman init -y\`, NOT \`--no-cloud\` (older bootstrap skills cited it, the CLI refuses it).
+  - Logged in, init creates a personal cloud workspace: run the demo logged out, or say so.
   - The generated collection has zero assertions; a wrong field name (rides vs
     items) gets caught by the run against the mock: a good moment to show.
   - In CI without login: \`postman spec lint --issueType=syntax\` (full governance

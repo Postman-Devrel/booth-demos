@@ -28,7 +28,7 @@ use_case: >
 key_messages:
   - A coding agent doesn't need Postman's UI. It needs one command per step, and the Postman CLI gives it that.
   - Generating is not testing. The collection generated from the spec has no assertion; the tests, the mock run and the CI workflow are the agent's work.
-  - The whole chain lives in files and in git, from spec to PR, with no cloud push. In the rehearsal the CI run was green in 19 s and needed no secret.
+  - The whole chain lives in files and in git, from spec to PR, with no cloud push. In the rehearsal the CI run was green in 16 s and needed no secret.
 cta:
   - "npx @postman/postman-plugin, then ask your agent to work an API change"
   - "Postman Liftoff: https://www.postman.com/liftoff/"
@@ -53,8 +53,8 @@ notes: >
   HOW IT FITS IN 10 MINUTES. Budget: hook 1.5 min, chain 1 min, live demo 6
   min, close 1.5 min. The README prepares everything it can before the visitor
   arrives: `setup.sh` (throwaway repo, clone, branch), Claude Code open with
-  the plugin loaded, the tabs open. The rehearsal CLI times (init 7.8 s,
-  collection 4.3 s, mock 4.1 s, run 5 s, CI run 19 s) are CLI and CI time
+  the plugin loaded, the tabs open. The rehearsal CLI times (init 4.6 s,
+  collection 0.7 s, mock 0.6 s, run 3 s, CI run 16 s; CLI 1.94.0) are CLI and CI time
   only. They exclude the agent's own time. The 6 minutes of the live part are
   therefore a BUDGET, not a measurement. The README gives a cut order and a
   backup tab (the rehearsal PR) for when it runs over.
@@ -67,8 +67,9 @@ notes: >
   either.
 
   KNOWN TRAPS (from the rehearsal journal): `postman init --json -y` is the
-  working command, the bootstrap skill cites `--no-cloud` which CLI 1.85.0
-  refuses; `postman init` creates `.opencode/`; the generated collection has no
+  working command, older bootstrap skills cited `--no-cloud`, which CLI 1.94.0
+  still refuses (plugin 2.3.0 no longer does); logged in, `init` creates a
+  personal cloud workspace; the generated collection has no
   assertion; `postman spec lint` without a login fails, so the CI uses
   `--issueType=syntax`; the junit reporter is refused for v3 collections.
 
