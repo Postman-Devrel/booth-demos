@@ -145,7 +145,7 @@ Create a Postman collection from sample-api/openapi.yaml, add tests to every req
 
 **Show:** Open the new `postman/collections/` folder in the editor: one YAML file per request, with the examples and the tests. Point out that it is plain files, ready for a pull request.
 
-**Show:** The test run output in the terminal. If a test fails, that is a good moment: ask Claude to fix it live.
+**Show:** The test run output in the terminal. Replay: 2 requests, 14 assertions, all passing, in about 45 seconds. Claude checks status, JSON shape, required fields, unique ids and response time against the live API.
 
 > Local work needs no sign-in. Pushing to a Postman workspace (cloud) is a separate, optional step that asks you to sign in first. Skip it in this demo.
 
@@ -171,7 +171,9 @@ Create a mock for this API from the spec, run it, and call GET /learning-paths o
 
 **Show:** The mock folder `postman/mocks/<name>/` (`config.yaml` and `default.js`), then the curl response coming back from `localhost`.
 
-> The mock serves the paths the spec declares, including the server base path. If the first call returns "Endpoint not defined", let Claude read the mock's startup log and fix the path.
+> The mock serves the paths the spec declares, including the server base path (`/liftoff/api/content/learning-paths`, not `/learning-paths`). In the replay Claude worked this out on its own.
+>
+> The mock replays the spec's example values, so its data is thin: 2 items while `total` says 5, the same `id` twice, `"string"` for text fields. Say so on stage, it sets up Act 5.
 
 **Optional:** To get a shareable URL, ask Claude to deploy the mock. This needs `postman login`, so only do it when you are signed in.
 
@@ -191,7 +193,11 @@ Create a mock for this API from the spec, run it, and call GET /learning-paths o
 Run the collection tests against the mock instead of the live API.
 ```
 
-**Show:** The passing run in the terminal. If time is short, skip this act and go straight to Act 6.
+**Show:** The run in the terminal. Replay result: 10 of 14 assertions pass and 4 fail, because the mock returns 2 items for a `total` of 5 and duplicate ids. Do not hide it, it is the point:
+
+> "The same tests that passed on the real API fail on the mock. They caught that my mock doesn't behave like the real API. That is what you want from tests."
+
+If time is short, skip this act and go straight to Act 6.
 
 ---
 
@@ -203,9 +209,9 @@ Run the collection tests against the mock instead of the live API.
 
 _(wait for the readiness report)_
 
-> "The plugin scores the spec out of 100 and tells you what an agent would trip on: missing examples, no pagination, unclear errors, no rate limit information. Each gap comes with a concrete fix."
+> "The plugin scores the spec out of 100. This API is small and simple, so it scores 100. But look at what it could not measure: error handling, rate limits, response size. A perfect score with unmeasured signals is not the same as ready."
 
-> "When we started, this API had no spec, no collection, no mock. Now it has all three, plus a score and a prioritized list of fixes. That is the journey from 'my API exists' to 'my API is ready for agents.'"
+> "When we started, this API had no spec, no collection, no mock. Now it has all three, plus a score, an honest list of what is still unknown, and the fixes. Real examples in the spec would also repair the mock from Act 4."
 
 #### Click Track
 
@@ -215,11 +221,13 @@ _(wait for the readiness report)_
 Is my Liftoff Content API ready for AI agents?
 ```
 
-**Show:** Walk the audience through the report: the overall score and its bucket (Limited, Fair, Good or Excellent), the confidence, the signals (auth, pagination, error codes, rate limiting) and the recommendations.
+**Show:** Walk the audience through the answer: the overall score and its bucket (Limited, Fair, Good or Excellent), then the signals the tool could not measure and the fixes Claude proposes.
 
-**Do (if time allows):** Ask Claude to fix the top recommendation in the spec and score it again, so the audience sees the score move.
+**Replay result:** 100/100 (Excellent) on both the spec and the collection, with 3 and 5 unmeasured signals. Claude itself pointed out that 100 overstates readiness: no documented error responses, no rate limit information, no saved examples.
 
-> The exact score depends on the spec Claude generated that run. Do not promise a number on stage. Low confidence means some signals could not be measured, which is itself a good talking point.
+**Do (if time allows):** Ask Claude to add the live API's real responses as examples in the spec and regenerate the mock. This fixes the data from Act 4 and the failing tests from Act 5.
+
+> The score will not go up from 100. Do not promise a number or a score change on stage, the exact result depends on the spec generated that run. The story is what the score cannot see.
 
 ---
 
