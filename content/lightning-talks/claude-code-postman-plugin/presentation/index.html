@@ -1,576 +1,107 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>From API to AI-Ready in 10 Minutes with The Postman Claude Code Plugin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap');
+/* Postman deck template, dark mode (Postman Deck Template, Google Slides), mapped onto the token names the slides use */
+:root{--blue-10:#12202F;--blue-60:#6AB0FF;--green-60:#3DD68C;--grey-00:#0D0709;--grey-05:#140B0F;--grey-10:#1D1116;--grey-20:#2A1A20;--grey-35:#4F3D45;--grey-40:#7A6A70;--grey-50:#A89AA0;--grey-60:#D2C8CC;--grey-90:#FFFFFF;--orange-10:#2A1410;--orange-40:#FFB08F;--orange-50:#E85D2A;--orange-60:#FF6C37;--orange-70:#FF6C37;--purple-10:#241A3A;--purple-60:#B48CFF;--red-60:#FF5C8A;--teal-10:#0F2A29;--teal-70:#4FD1C5;}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#0D0709;overflow:hidden}
+#stage>section{position:absolute;left:0;top:0;width:1920px;height:1080px;display:none}
+#stage>section.active{display:block}
+#stage>section{background:radial-gradient(ellipse 60% 70% at 100% 0%,rgba(255,108,55,.32),rgba(255,108,55,0) 70%),radial-gradient(ellipse 50% 60% at 0% 100%,rgba(120,40,90,.28),rgba(120,40,90,0) 70%),linear-gradient(160deg,#150A10,#0D0709 55%)}
+#stage>section::after{content:'';position:absolute;left:0;right:0;bottom:0;height:8px;background:linear-gradient(90deg,#FF6C37,#FF7AB8 38%,#B48CFF 62%,#4DA3FF 82%,#3DD68C)}
+#stage>section::before{content:'';position:absolute;left:100px;bottom:30px;width:40px;height:40px;background:url(assets/postman-logo.png) left center/auto 40px no-repeat;opacity:.9}
+#stage>section:first-child{background:radial-gradient(ellipse 110% 62% at 50% 128%,#FFF2DC 0%,#FFB36B 20%,#FF6A4D 32%,#C24DFF 46%,rgba(30,10,40,0) 68%),linear-gradient(#0D0709,#1A0B14)}
+#stage>section:first-child::before{display:none}
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  :root {
-    /* Postman Brand Tokens — FDE Design System */
-    --orange: #FF6C37;
-    --orange-dark: #E0531F;
-    --orange-light: #FFA17F;
-    --purple: #7A24F0;
-    --purple-dark: #491591;
-    --dark: #0A0A0A;
-    --gray-900: #212121;
-    --gray-800: #454545;
-    --gray-600: #737373;
-    --gray-400: #A1A1A1;
-    --white: #FFFFFF;
-    --green: #22A06B;
-    --blue: #198CF7;
-    --yellow: #FFA90A;
-    --magenta: #F37FFE;
-    --border: #E0DDD8;
-  }
-
-  body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: var(--dark);
-    color: var(--white);
-    overflow: hidden;
-    height: 100vh;
-    width: 100vw;
-  }
-
-  .slideshow {
-    width: 100%;
-    height: 100%;
-    position: relative;
-  }
-
-  .slide {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 60px 80px;
-    opacity: 0;
-    transform: translateX(40px);
-    transition: opacity 0.6s ease, transform 0.6s ease;
-    pointer-events: none;
-  }
-
-  .slide.active {
-    opacity: 1;
-    transform: translateX(0);
-    pointer-events: all;
-  }
-
-  .slide.exit {
-    opacity: 0;
-    transform: translateX(-40px);
-  }
-
-  /* --- Slide 1: Title --- */
-  .slide-title {
-    background: linear-gradient(135deg, var(--dark) 0%, var(--gray-900) 50%, var(--gray-800) 100%);
-    text-align: center;
-  }
-
-  .slide-title .logo-row {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-    margin-bottom: 40px;
-  }
-
-  .slide-title .logo-icon {
-    width: 64px;
-    height: 64px;
-    border-radius: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 32px;
-    font-weight: 800;
-    overflow: hidden;
-  }
-
-  .slide-title .logo-icon svg { width: 48px; height: 48px; }
-  .slide-title .logo-postman { background: var(--orange); }
-  .slide-title .logo-plus { font-size: 36px; color: var(--gray-400); }
-  .slide-title .logo-claude { background: linear-gradient(135deg, #D97706, #C2410C); }
-
-  .slide-title h1 {
-    font-size: 72px;
-    font-weight: 900;
-    line-height: 1.1;
-    margin-bottom: 24px;
-    background: linear-gradient(135deg, var(--orange), var(--orange-light));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .slide-title .subtitle {
-    font-size: 28px;
-    color: var(--gray-400);
-    font-weight: 500;
-    max-width: 700px;
-  }
-
-  /* --- Slide 2: What it does --- */
-  .slide-what {
-    background: linear-gradient(160deg, var(--dark) 0%, var(--purple-dark) 100%);
-  }
-
-  .slide-what h2 {
-    font-size: 48px;
-    font-weight: 800;
-    margin-bottom: 48px;
-    text-align: center;
-  }
-
-  .capabilities {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-    max-width: 1100px;
-    width: 100%;
-  }
-
-  .cap-card {
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 16px;
-    padding: 32px;
-    text-align: center;
-    transition: transform 0.3s, border-color 0.3s;
-  }
-
-  .cap-card:hover {
-    transform: translateY(-4px);
-    border-color: var(--orange);
-  }
-
-  .cap-icon {
-    font-size: 40px;
-    margin-bottom: 16px;
-  }
-
-  .cap-card h3 {
-    font-size: 20px;
-    font-weight: 700;
-    margin-bottom: 8px;
-  }
-
-  .cap-card p {
-    font-size: 15px;
-    color: var(--gray-400);
-    line-height: 1.5;
-  }
-
-  /* --- Slide 3: How it works --- */
-  .slide-how {
-    background: linear-gradient(160deg, var(--dark) 0%, #0352A1 15%, var(--dark) 100%);
-  }
-
-  .slide-how h2 {
-    font-size: 48px;
-    font-weight: 800;
-    margin-bottom: 48px;
-    text-align: center;
-  }
-
-  .flow {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    max-width: 1100px;
-  }
-
-  .flow-step {
-    flex: 1;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 16px;
-    padding: 32px 24px;
-    text-align: center;
-  }
-
-  .flow-num {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: var(--orange);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 22px;
-    font-weight: 800;
-    margin-bottom: 16px;
-  }
-
-  .flow-step h3 {
-    font-size: 20px;
-    font-weight: 700;
-    margin-bottom: 8px;
-  }
-
-  .flow-step p {
-    font-size: 14px;
-    color: var(--gray-400);
-    line-height: 1.5;
-  }
-
-  .flow-arrow {
-    font-size: 28px;
-    color: var(--orange);
-    flex-shrink: 0;
-  }
-
-  /* --- Slide 4: Demo prompt --- */
-  .slide-demo {
-    background: linear-gradient(160deg, var(--dark) 0%, #5E1DC0 15%, var(--dark) 100%);
-  }
-
-  .slide-demo h2 {
-    font-size: 48px;
-    font-weight: 800;
-    margin-bottom: 48px;
-    text-align: center;
-  }
-
-  .prompt-examples {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    max-width: 900px;
-    width: 100%;
-  }
-
-  .prompt-row {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-  }
-
-  .prompt-label {
-    width: 140px;
-    text-align: right;
-    font-size: 14px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    flex-shrink: 0;
-  }
-
-  .prompt-box {
-    flex: 1;
-    background: rgba(0,0,0,0.4);
-    border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 12px;
-    padding: 20px 24px;
-    font-size: 18px;
-    font-family: 'IBM Plex Mono', 'Courier New', monospace;
-    color: var(--white);
-  }
-
-  .prompt-box .cursor {
-    display: inline-block;
-    width: 2px;
-    height: 1.2em;
-    background: var(--orange);
-    animation: blink 1s infinite;
-    vertical-align: text-bottom;
-    margin-left: 2px;
-  }
-
-  @keyframes blink {
-    0%, 50% { opacity: 1; }
-    51%, 100% { opacity: 0; }
-  }
-
-  .label-sync { color: var(--blue); }
-  .label-mock { color: var(--green); }
-  .label-security { color: var(--yellow); }
-  .label-agent { color: var(--purple); }
-
-  /* --- Slide 5: CTA --- */
-  .slide-cta {
-    background: linear-gradient(135deg, var(--dark) 0%, var(--gray-900) 50%, var(--gray-800) 100%);
-    text-align: center;
-  }
-
-  .slide-cta h2 {
-    font-size: 52px;
-    font-weight: 900;
-    margin-bottom: 32px;
-  }
-
-  .install-cmd {
-    background: rgba(0,0,0,0.5);
-    border: 2px solid var(--orange);
-    border-radius: 16px;
-    padding: 24px 48px;
-    font-size: 24px;
-    font-family: 'IBM Plex Mono', 'Courier New', monospace;
-    margin-bottom: 40px;
-    display: inline-block;
-  }
-
-  .install-cmd .prefix {
-    color: var(--orange);
-  }
-
-  .cta-features {
-    display: flex;
-    gap: 40px;
-    margin-bottom: 40px;
-  }
-
-  .cta-feat {
-    font-size: 18px;
-    color: var(--gray-400);
-  }
-
-  .cta-feat .check {
-    color: var(--green);
-    margin-right: 8px;
-  }
-
-  .cta-links {
-    font-size: 16px;
-    color: var(--gray-600);
-  }
-
-  .cta-links a {
-    color: var(--orange);
-    text-decoration: none;
-  }
-
-  /* --- Navigation --- */
-  .nav {
-    position: fixed;
-    bottom: 32px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 12px;
-    z-index: 100;
-  }
-
-  .nav-dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.2);
-    border: none;
-    cursor: pointer;
-    transition: background 0.3s, transform 0.3s;
-  }
-
-  .nav-dot.active {
-    background: var(--orange);
-    transform: scale(1.3);
-  }
-
-  .slide-counter {
-    position: fixed;
-    bottom: 32px;
-    right: 40px;
-    font-size: 14px;
-    color: var(--gray-600);
-    z-index: 100;
-  }
-
+svg text{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+#counter{position:fixed;right:14px;bottom:10px;font:500 13px/1 'IBM Plex Mono',ui-monospace,Menlo,monospace;color:#fff;opacity:.45;pointer-events:none;z-index:5}
+#jump{position:fixed;left:14px;bottom:10px;font:600 14px/1 'IBM Plex Mono',ui-monospace,Menlo,monospace;color:#fff;background:#333;padding:6px 10px;border-radius:6px;display:none;z-index:5}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:45vh;overflow:auto;background:rgba(17,17,17,.94);color:#f2f2f2;padding:18px 28px 22px;font:400 20px/1.5 'Inter',system-ui,sans-serif;white-space:pre-wrap;display:none;z-index:4;border-top:3px solid #FF6C37}
+#notes b{display:block;font:600 13px 'IBM Plex Mono',ui-monospace,monospace;color:#FF6C37;margin-bottom:8px;letter-spacing:.04em;text-transform:uppercase}
 </style>
 </head>
 <body>
-
-<div class="slideshow" id="slideshow">
-
-  <!-- Slide 1: Title -->
-  <div class="slide slide-title active" data-index="0">
-    <div class="logo-row">
-      <div class="logo-icon logo-postman"><svg viewBox="0 0 210 208" xmlns="http://www.w3.org/2000/svg"><circle cx="105.5" cy="103.1" r="87.3" fill="#FF6C37"/><g><path fill="#FF6C37" d="M106,190.4c48.8,0,88.3-39.5,88.3-88.3S154.8,13.8,106,13.8,17.7,53.3,17.7,102.1s39.5,88.3,88.3,88.3h0Z"/><path fill="#fff" d="M160.9,54.3c-.1,0-.2.2-.3.3-.1,0-.2.2-.2.4v.4c0,.2,0,.3.1.4.3.6.4,1.2.3,1.9,0,.7-.3,1.2-.8,1.8,0,.1-.2.2-.2.4v.4c0,.1,0,.3.1.4,0,.1.1.2.3.3.1,0,.2.2.4.2h.4c.1,0,.3,0,.4-.1.1,0,.2-.2.3-.3.7-.8,1.1-1.8,1.2-2.9.1-1.1,0-2.2-.5-3.1,0-.1-.1-.2-.3-.3-.1,0-.2-.2-.4-.2h-.4c-.1,0-.3,0-.4.1h0v-.1Z"/><path fill="#fff" d="M118.2,6.9C65.7.2,17.6,37.3,10.9,89.9c-6.8,52.6,30.4,100.6,82.9,107.3,52.6,6.8,100.6-30.4,107.4-82.9,6.8-52.5-30.4-100.6-82.9-107.3h0l-.1-.1ZM138,66.8c-1.8,0-3.5.8-4.7,2l-35.6,35.6-7.6-7.6c35.1-35,41.4-35.3,47.9-30h0ZM99.1,105.7l35.5-35.5c.9-.9,2.2-1.4,3.5-1.4s2.6.5,3.5,1.4c.5.5.9,1.1,1.1,1.7s.4,1.3.3,2c0,.7-.2,1.3-.5,1.9s-.7,1.2-1.2,1.6l-37.6,33-4.7-4.7h.1ZM101.7,111.2l-8.8,1.9h-.3c-.1,0-.2-.1-.2-.2v-.3s0-.2.1-.3l5.2-5.2,4.1,4.1h-.1ZM79.3,107.5l9.4-9.4,7,7-15.8,3.4h-.4c-.1,0-.2-.2-.3-.3v-.4c0-.1,0-.2.2-.4h0l-.1.1ZM50.2,156c-.1,0-.2,0-.3-.1,0,0-.2-.2-.2-.3v-.3c0-.1,0-.2.2-.3l7.6-7.6,9.8,9.8-17-1.2h-.1ZM69.6,145.9h0c-.4.2-.6.5-.8.9s-.2.8-.1,1.2l1.6,6.9v.6c0,.2-.2.4-.4.5s-.4.1-.6.1-.4-.1-.6-.3l-9.8-9.8,30.1-30.1,14.6-3.1,7,7c-10,8.8-23.8,17.6-40.8,26.1h-.2ZM111.8,118.5l-6.7-6.7,37.6-33c.4-.3.7-.7.9-1-1.2,10.8-16.2,26-31.8,40.7h0ZM141,66.8c-2.6-2.7-4.2-6.2-4.2-10s1.3-7.4,3.8-10.1c2.5-2.8,6-4.5,9.8-4.7,3.7-.2,7.4,1,10.3,3.3l-12.9,12.9c-.2.2-.3.4-.3.7s.1.5.3.7l10,10c-2.7,1.4-5.8,1.8-8.8,1.3s-5.8-1.9-7.9-4.1h-.1ZM161.6,66.8c-.7.7-1.4,1.2-2.2,1.8l-9.6-9.7,12.3-12.3c2.5,2.8,3.9,6.4,3.8,10.2,0,3.8-1.6,7.3-4.3,10h0Z"/></g></svg></div>
-      <span class="logo-plus">+</span>
-      <div class="logo-icon logo-claude"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="#fff"><path d="M4.709 15.955l4.397-2.398a.2.2 0 0 1 .268.063l.095.151a.2.2 0 0 1-.052.271L5.35 17.173a.2.2 0 0 1-.282-.043l-.389-.51c-.139-.183-.127-.327.03-.665zm6.205-3.386l1.434-4.467a.2.2 0 0 1 .247-.134l.172.05a.2.2 0 0 1 .138.243l-1.275 4.51a.2.2 0 0 1-.242.141l-.366-.095a.2.2 0 0 1-.108-.248zm3.159-4.2l4.903 1.456a.2.2 0 0 1 .138.248l-.048.168a.2.2 0 0 1-.246.138l-4.93-1.384a.2.2 0 0 1-.145-.241l.068-.246a.2.2 0 0 1 .26-.139zm5.165 2.065l-2.382 4.404a.2.2 0 0 1-.265.091l-.158-.08a.2.2 0 0 1-.094-.263l2.308-4.436a.2.2 0 0 1 .263-.098l.23.111a.2.2 0 0 1 .098.27zm-2.833 4.87l-4.47-1.43a.2.2 0 0 1-.13-.253l.052-.168a.2.2 0 0 1 .252-.132l4.47 1.43a.2.2 0 0 1 .131.253l-.052.168a.2.2 0 0 1-.253.131zm-4.858-1.077l-2.421-4.38a.2.2 0 0 1 .081-.27l.152-.09a.2.2 0 0 1 .272.075l2.45 4.352a.2.2 0 0 1-.074.27l-.188.118a.2.2 0 0 1-.272-.075z"/></svg></div>
-    </div>
-    <h1>From API to AI-Ready<br>in 10 Minutes</h1>
-    <p class="subtitle">The Postman Plugin for Claude Code takes you from bare endpoints to an AI-ready API — through natural language, in the tools you already use.</p>
-  </div>
-
-  <!-- Slide 2: The Problem -->
-  <div class="slide slide-what" data-index="1">
-    <h2>AI Agents Are the New API Consumers</h2>
-    <div class="capabilities">
-      <div class="cap-card">
-        <div class="cap-icon">&#x1F4CB;</div>
-        <h3>No Spec</h3>
-        <p>Most APIs lack an OpenAPI spec. Agents can't discover what they can't see.</p>
-      </div>
-      <div class="cap-card">
-        <div class="cap-icon">&#x26A0;</div>
-        <h3>Poor Errors</h3>
-        <p>Vague error messages leave agents guessing. They need structured, actionable responses.</p>
-      </div>
-      <div class="cap-card">
-        <div class="cap-icon">&#x1F512;</div>
-        <h3>Complex Auth</h3>
-        <p>Multi-step auth flows break autonomous agents. Simplicity is key.</p>
-      </div>
-      <div class="cap-card">
-        <div class="cap-icon">&#x1F4C4;</div>
-        <h3>No Pagination</h3>
-        <p>Unbounded responses overwhelm agent context windows. Cursor-based pagination solves this.</p>
-      </div>
-      <div class="cap-card">
-        <div class="cap-icon">&#x1F504;</div>
-        <h3>Not Idempotent</h3>
-        <p>Agents retry on failure. Without idempotency, retries create duplicates.</p>
-      </div>
-      <div class="cap-card">
-        <div class="cap-icon">&#x1F50D;</div>
-        <h3>Not Discoverable</h3>
-        <p>If agents can't find your API in a network, it doesn't exist to them.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Slide 3: The Journey -->
-  <div class="slide slide-how" data-index="2">
-    <h2>From Code to AI-Ready</h2>
-    <div class="flow">
-      <div class="flow-step">
-        <div class="flow-num">1</div>
-        <h3>Generate Spec</h3>
-        <p>AI reads your code<br>and produces an<br>OpenAPI spec.</p>
-      </div>
-      <div class="flow-arrow">&rarr;</div>
-      <div class="flow-step">
-        <div class="flow-num">2</div>
-        <h3>Sync to Postman</h3>
-        <p>Collection, environment,<br>and mock server<br>in one command.</p>
-      </div>
-      <div class="flow-arrow">&rarr;</div>
-      <div class="flow-step">
-        <div class="flow-num">3</div>
-        <h3>Audit &amp; Secure</h3>
-        <p>OWASP Top 10 scan.<br>Security fixes applied<br>directly to the spec.</p>
-      </div>
-      <div class="flow-arrow">&rarr;</div>
-      <div class="flow-step">
-        <div class="flow-num">4</div>
-        <h3>Agent-Ready Score</h3>
-        <p>48 checks. 8 pillars.<br>Prioritized fixes<br>to hit 90+.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Slide 4: Live demo prompts -->
-  <div class="slide slide-demo" data-index="3">
-    <h2>Just Type What You Want</h2>
-    <div class="prompt-examples">
-      <div class="prompt-row">
-        <span class="prompt-label label-sync">Spec</span>
-        <div class="prompt-box">&gt; Generate an OpenAPI spec from my code<span class="cursor"></span></div>
-      </div>
-      <div class="prompt-row">
-        <span class="prompt-label label-mock">Mock</span>
-        <div class="prompt-box">&gt; Create a mock server for my API</div>
-      </div>
-      <div class="prompt-row">
-        <span class="prompt-label label-security">Security</span>
-        <div class="prompt-box">&gt; Run a security audit on my API</div>
-      </div>
-      <div class="prompt-row">
-        <span class="prompt-label label-agent">AI Ready</span>
-        <div class="prompt-box">&gt; Is my API ready for AI agents?</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Slide 5: CTA -->
-  <div class="slide slide-cta" data-index="4">
-    <h2>Get AI-Ready in 10 Minutes<br>with The Postman Claude Code Plugin</h2>
-    <div class="install-cmd">
-      <span class="prefix">$</span> claude plugin install github:Postman-Devrel/postman-claude-code-plugin
-    </div>
-    <div class="cta-features">
-      <span class="cta-feat"><span class="check">&#x2713;</span> Claude Code</span>
-      <span class="cta-feat"><span class="check">&#x2713;</span> Cursor</span>
-      <span class="cta-feat"><span class="check">&#x2713;</span> Amazon Kiro</span>
-      <span class="cta-feat"><span class="check">&#x2713;</span> Antigravity</span>
-    </div>
-    <div class="cta-links" style="margin-top: 24px; font-size: 20px;">
-      Try it yourself &rarr; <span style="color: #FF6C37;">postman.com/liftoff/learning-paths/building-with-ai</span>
-    </div>
-  </div>
-
+<div id="stage">
+<section data-label="01 Title" data-notes="Hook, 30 seconds. I am Anthony Viard, Developer Advocate at Postman. AI agents are becoming the main consumers of your APIs. In ten minutes, with the Postman plugin for Claude Code, we take an API from bare endpoints to AI-ready, in natural language." style="font-family:'Inter',sans-serif;color:var(--grey-90)"><div style="position:relative;width:1920px;height:1080px;overflow:hidden"><svg width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute;left:0;top:0"><image href="assets/postman-logo.png" x="100" y="80" width="330" height="100"></image><text x="100" y="430" style="font-size:104px;font-weight:600;fill:var(--grey-90);white-space:pre">From API to AI-Ready</text><text x="100" y="545" style="font-size:104px;font-weight:600;fill:var(--grey-90);white-space:pre">in 10 Minutes</text><text x="104" y="630" style="font-size:40px;font-weight:400;fill:#FFD9C4;white-space:pre;font-family:'IBM Plex Mono',monospace">The Postman Plugin for Claude Code</text><text x="1820" y="1020" style="font-size:22px;font-weight:400;fill:#FFD9C4;text-anchor:end;white-space:pre">© All rights reserved by Postman Inc</text></svg></div></section>
+<section data-label="02 The problem" data-notes="Say: AI agents are the new API consumers. If your API has no spec, vague errors, complex auth, no pagination, no idempotency, agents cannot use it. Six gaps, and each one is something we can measure and fix." style="font-family:'Inter',sans-serif;color:var(--grey-90)"><div style="position:relative;width:1920px;height:1080px;overflow:hidden"><div style="position:absolute;left:100px;top:56px;width:1700px;font-size:56px;font-weight:600;line-height:1.1;letter-spacing:-0.01em;color:var(--grey-90)">AI agents are the new API consumers</div><div style="position:absolute;left:100px;top:230px;width:560px;height:340px;border-radius:14px;background:var(--grey-10);border:1.5px solid var(--grey-35);padding:36px 36px;box-sizing:border-box"><div style="font:600 24px 'IBM Plex Mono',monospace;color:var(--orange-40)">01</div><div style="font-size:44px;font-weight:600;margin:10px 0 18px;color:var(--grey-90)">No Spec</div><div style="font-size:28px;line-height:1.4;color:var(--grey-60)">Most APIs lack an OpenAPI spec. Agents can't discover what they can't see.</div></div><div style="position:absolute;left:680px;top:230px;width:560px;height:340px;border-radius:14px;background:var(--grey-10);border:1.5px solid var(--grey-35);padding:36px 36px;box-sizing:border-box"><div style="font:600 24px 'IBM Plex Mono',monospace;color:var(--orange-40)">02</div><div style="font-size:44px;font-weight:600;margin:10px 0 18px;color:var(--grey-90)">Poor Errors</div><div style="font-size:28px;line-height:1.4;color:var(--grey-60)">Vague error messages leave agents guessing. They need structured, actionable responses.</div></div><div style="position:absolute;left:1260px;top:230px;width:560px;height:340px;border-radius:14px;background:var(--grey-10);border:1.5px solid var(--grey-35);padding:36px 36px;box-sizing:border-box"><div style="font:600 24px 'IBM Plex Mono',monospace;color:var(--orange-40)">03</div><div style="font-size:44px;font-weight:600;margin:10px 0 18px;color:var(--grey-90)">Complex Auth</div><div style="font-size:28px;line-height:1.4;color:var(--grey-60)">Multi-step auth flows break autonomous agents. Simplicity is key.</div></div><div style="position:absolute;left:100px;top:600px;width:560px;height:340px;border-radius:14px;background:var(--grey-10);border:1.5px solid var(--grey-35);padding:36px 36px;box-sizing:border-box"><div style="font:600 24px 'IBM Plex Mono',monospace;color:var(--orange-40)">04</div><div style="font-size:44px;font-weight:600;margin:10px 0 18px;color:var(--grey-90)">No Pagination</div><div style="font-size:28px;line-height:1.4;color:var(--grey-60)">Unbounded responses overwhelm agent context windows. Cursor-based pagination solves this.</div></div><div style="position:absolute;left:680px;top:600px;width:560px;height:340px;border-radius:14px;background:var(--grey-10);border:1.5px solid var(--grey-35);padding:36px 36px;box-sizing:border-box"><div style="font:600 24px 'IBM Plex Mono',monospace;color:var(--orange-40)">05</div><div style="font-size:44px;font-weight:600;margin:10px 0 18px;color:var(--grey-90)">Not Idempotent</div><div style="font-size:28px;line-height:1.4;color:var(--grey-60)">Agents retry on failure. Without idempotency, retries create duplicates.</div></div><div style="position:absolute;left:1260px;top:600px;width:560px;height:340px;border-radius:14px;background:var(--grey-10);border:1.5px solid var(--grey-35);padding:36px 36px;box-sizing:border-box"><div style="font:600 24px 'IBM Plex Mono',monospace;color:var(--orange-40)">06</div><div style="font-size:44px;font-weight:600;margin:10px 0 18px;color:var(--grey-90)">Not Discoverable</div><div style="font-size:28px;line-height:1.4;color:var(--grey-60)">If agents can't find your API in a network, it doesn't exist to them.</div></div></div></section>
+<section data-label="03 The journey" data-notes="Four steps, one conversation. Generate the spec from the code, sync it to Postman as collection, environment and mock, audit it against the OWASP Top 10, then score it for agents. The score gives prioritized fixes to reach 90 and above." style="font-family:'Inter',sans-serif;color:var(--grey-90)"><div style="position:relative;width:1920px;height:1080px;overflow:hidden"><div style="position:absolute;left:100px;top:56px;width:1700px;font-size:56px;font-weight:600;line-height:1.1;letter-spacing:-0.01em;color:var(--grey-90)">From code to AI-ready</div><div style="position:absolute;left:100px;top:250px;width:400px;height:470px;border-radius:14px;background:var(--grey-10);border:1.5px solid var(--grey-35);padding:40px 34px;box-sizing:border-box"><div style="font:600 26px 'IBM Plex Mono',monospace;color:var(--orange-40)">1</div><div style="font-size:46px;font-weight:600;margin:10px 0 26px;line-height:1.15;color:var(--grey-90)">Generate Spec</div><div style="font-size:30px;line-height:1.45;color:var(--grey-60)">AI reads your code and produces an OpenAPI spec.</div></div><svg width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute;left:0;top:0;pointer-events:none"><defs><marker id="a0" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--orange-40)"/></marker></defs><line x1="508" y1="485" x2="532" y2="485" stroke="var(--orange-40)" stroke-width="5" marker-end="url(#a0)"/></svg><div style="position:absolute;left:540px;top:250px;width:400px;height:470px;border-radius:14px;background:var(--grey-10);border:1.5px solid var(--grey-35);padding:40px 34px;box-sizing:border-box"><div style="font:600 26px 'IBM Plex Mono',monospace;color:var(--orange-40)">2</div><div style="font-size:46px;font-weight:600;margin:10px 0 26px;line-height:1.15;color:var(--grey-90)">Sync to Postman</div><div style="font-size:30px;line-height:1.45;color:var(--grey-60)">Collection, environment, and mock server in one command.</div></div><svg width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute;left:0;top:0;pointer-events:none"><defs><marker id="a1" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--orange-40)"/></marker></defs><line x1="948" y1="485" x2="972" y2="485" stroke="var(--orange-40)" stroke-width="5" marker-end="url(#a1)"/></svg><div style="position:absolute;left:980px;top:250px;width:400px;height:470px;border-radius:14px;background:var(--grey-10);border:2px solid var(--orange-60);padding:40px 34px;box-sizing:border-box"><div style="font:600 26px 'IBM Plex Mono',monospace;color:var(--orange-40)">3</div><div style="font-size:46px;font-weight:600;margin:10px 0 26px;line-height:1.15;color:var(--grey-90)">Audit &amp; Secure</div><div style="font-size:30px;line-height:1.45;color:var(--grey-60)">OWASP Top 10 scan. Security fixes applied directly to the spec.</div></div><svg width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute;left:0;top:0;pointer-events:none"><defs><marker id="a2" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--orange-40)"/></marker></defs><line x1="1388" y1="485" x2="1412" y2="485" stroke="var(--orange-40)" stroke-width="5" marker-end="url(#a2)"/></svg><div style="position:absolute;left:1420px;top:250px;width:400px;height:470px;border-radius:14px;background:var(--grey-10);border:1.5px solid var(--grey-35);padding:40px 34px;box-sizing:border-box"><div style="font:600 26px 'IBM Plex Mono',monospace;color:var(--orange-40)">4</div><div style="font-size:46px;font-weight:600;margin:10px 0 26px;line-height:1.15;color:var(--grey-90)">Agent-Ready Score</div><div style="font-size:30px;line-height:1.45;color:var(--grey-60)">48 checks. 8 pillars. Prioritized fixes to hit 90+.</div></div></div></section>
+<section data-label="04 Live demo" data-notes="Live demo. Open Claude Code in the sample API folder and type each prompt: spec, mock, security audit, AI readiness. Natural language only, the plugin picks the right skill." style="font-family:'Inter',sans-serif;color:var(--grey-90)"><div style="position:relative;width:1920px;height:1080px;overflow:hidden"><div style="position:absolute;left:100px;top:56px;width:1700px;font-size:56px;font-weight:600;line-height:1.1;letter-spacing:-0.01em;color:var(--grey-90)">Just type what you want</div><div style="position:absolute;left:100px;top:220px;width:1720px;height:130px;border-radius:14px;background:#0A0D0B;border:1.5px solid var(--grey-35);box-sizing:border-box"><div style="position:absolute;left:36px;top:0;height:130px;width:240px;display:flex;align-items:center;font:600 28px 'IBM Plex Mono',monospace;color:var(--blue-60);text-transform:uppercase;letter-spacing:.04em">Spec</div><div style="position:absolute;left:300px;top:0;height:130px;display:flex;align-items:center;font:500 40px 'IBM Plex Mono',monospace;color:#E3EBE5"><span style="color:var(--orange-40);font-weight:600;margin-right:20px">&gt;</span>Generate an OpenAPI spec from my code<span style="display:inline-block;width:3px;height:1.1em;background:var(--orange-60);vertical-align:text-bottom;margin-left:6px"></span></div></div><div style="position:absolute;left:100px;top:390px;width:1720px;height:130px;border-radius:14px;background:#0A0D0B;border:1.5px solid var(--grey-35);box-sizing:border-box"><div style="position:absolute;left:36px;top:0;height:130px;width:240px;display:flex;align-items:center;font:600 28px 'IBM Plex Mono',monospace;color:var(--green-60);text-transform:uppercase;letter-spacing:.04em">Mock</div><div style="position:absolute;left:300px;top:0;height:130px;display:flex;align-items:center;font:500 40px 'IBM Plex Mono',monospace;color:#E3EBE5"><span style="color:var(--orange-40);font-weight:600;margin-right:20px">&gt;</span>Create a mock server for my API</div></div><div style="position:absolute;left:100px;top:560px;width:1720px;height:130px;border-radius:14px;background:#0A0D0B;border:1.5px solid var(--grey-35);box-sizing:border-box"><div style="position:absolute;left:36px;top:0;height:130px;width:240px;display:flex;align-items:center;font:600 28px 'IBM Plex Mono',monospace;color:var(--orange-40);text-transform:uppercase;letter-spacing:.04em">Security</div><div style="position:absolute;left:300px;top:0;height:130px;display:flex;align-items:center;font:500 40px 'IBM Plex Mono',monospace;color:#E3EBE5"><span style="color:var(--orange-40);font-weight:600;margin-right:20px">&gt;</span>Run a security audit on my API</div></div><div style="position:absolute;left:100px;top:730px;width:1720px;height:130px;border-radius:14px;background:#0A0D0B;border:1.5px solid var(--grey-35);box-sizing:border-box"><div style="position:absolute;left:36px;top:0;height:130px;width:240px;display:flex;align-items:center;font:600 28px 'IBM Plex Mono',monospace;color:var(--purple-60);text-transform:uppercase;letter-spacing:.04em">AI Ready</div><div style="position:absolute;left:300px;top:0;height:130px;display:flex;align-items:center;font:500 40px 'IBM Plex Mono',monospace;color:#E3EBE5"><span style="color:var(--orange-40);font-weight:600;margin-right:20px">&gt;</span>Is my API ready for AI agents?</div></div></div></section>
+<section data-label="05 Try it" data-notes="Close: one install command, four tools. Then the Liftoff learning path to try it yourself, and the Discord for questions." style="font-family:'Inter',sans-serif;color:var(--grey-90)"><div style="position:relative;width:1920px;height:1080px;overflow:hidden"><div style="position:absolute;left:100px;top:56px;width:1700px;font-size:56px;font-weight:600;line-height:1.1;letter-spacing:-0.01em;color:var(--grey-90)">Get AI-ready in 10 minutes</div><svg width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute;left:0;top:0"><rect x="100" y="170" width="1320" height="75" rx="8" style="fill:#0A0D0B;stroke:var(--grey-35);stroke-width:1.5px"></rect><text x="122" y="214" style="font-family:'IBM Plex Mono',monospace;font-size:30px;fill:#E3EBE5;white-space:pre"><tspan style="fill:var(--orange-40);font-weight:600">$</tspan><tspan> claude plugin install github:Postman-Devrel/postman-claude-code-plugin</tspan></text><text x="100" y="320" style="font-size:22px;font-weight:600;fill:var(--grey-50)">Liftoff</text><text x="100" y="362" style="font-size:34px;font-weight:600;fill:var(--grey-90)">Build with AI learning path</text><text x="100" y="400" style="font-size:22px;font-weight:500;fill:var(--grey-90);font-family:'IBM Plex Mono',monospace">postman.com/liftoff/learning-paths/building-with-ai</text><image href="assets/qr-liftoff.png" x="100" y="430" width="250" height="250" preserveAspectRatio="xMidYMid meet"></image><text x="1000" y="320" style="font-size:22px;font-weight:600;fill:var(--grey-50)">Postman Discord</text><text x="1000" y="362" style="font-size:30px;font-weight:600;fill:var(--grey-90);font-family:'IBM Plex Mono',monospace">postman-community.com/kmg</text><image href="assets/qr-discord.png" x="1000" y="430" width="250" height="250" preserveAspectRatio="xMidYMid meet"></image><text x="100" y="780" style="font-size:24px;font-weight:500;fill:var(--grey-50);white-space:pre">Works with</text><text x="340" y="780" style="font-size:30px;font-weight:500;fill:var(--grey-90);white-space:pre">Claude Code   ·   Cursor   ·   Amazon Kiro   ·   Antigravity</text></svg></div></section>
 </div>
-
-<!-- Navigation dots -->
-<div class="nav" id="nav"></div>
-<div class="slide-counter" id="counter"></div>
-
+<div id="jump"></div>
+<div id="counter"></div>
+<div id="notes"></div>
 <script>
-  const slides = document.querySelectorAll('.slide');
-  const nav = document.getElementById('nav');
-  const counter = document.getElementById('counter');
-  const TOTAL = slides.length;
-  let current = 0;
-
-  // Build nav dots
-  for (let i = 0; i < TOTAL; i++) {
-    const dot = document.createElement('button');
-    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
-    dot.addEventListener('click', () => goTo(i));
-    nav.appendChild(dot);
+(function(){
+  var stage=document.getElementById('stage');
+  var slides=[].slice.call(stage.children).filter(function(e){return e.tagName==='SECTION'});
+  var counter=document.getElementById('counter'), notes=document.getElementById('notes'), jump=document.getElementById('jump');
+  var cur=0, typed='';
+  function fit(){
+    var s=Math.min(innerWidth/1920,innerHeight/1080);
+    stage.style.transform='translate('+((innerWidth-1920*s)/2)+'px,'+((innerHeight-1080*s)/2)+'px) scale('+s+')';
   }
-
-  function goTo(index) {
-    if (index === current) return;
-    slides[current].classList.remove('active');
-    slides[current].classList.add('exit');
-
-    const prev = current;
-    current = index;
-
-    slides[current].classList.add('active');
-
-    // Update nav
-    nav.querySelectorAll('.nav-dot').forEach((d, i) => {
-      d.classList.toggle('active', i === current);
-    });
-    counter.textContent = `${current + 1} / ${TOTAL}`;
-
-    // Remove exit from previous after transition
-    setTimeout(() => slides[prev].classList.remove('exit'), 600);
+  function builds(sl){return [].slice.call(sl.querySelectorAll('[data-b]'))}
+  function setBuilds(sl,shown){builds(sl).forEach(function(e){e.style.opacity=shown?'1':'0'})}
+  function render(){
+    slides.forEach(function(s,i){s.classList.toggle('active',i===cur)});
+    counter.textContent=(cur+1)+' / '+slides.length;
+    var n=slides[cur].getAttribute('data-notes')||'';
+    notes.innerHTML='<b>Slide '+(cur+1)+' · '+(slides[cur].getAttribute('data-label')||'').replace(/^\d+\s*/,'')+'</b>';
+    notes.appendChild(document.createTextNode(n||'(no notes)'));
+    try{ history.replaceState(null,'','#'+(cur+1)); }catch(e){ location.hash=cur+1; }
   }
-
-  function next() {
-    goTo((current + 1) % TOTAL);
+  function go(i,fromEnd){
+    cur=Math.max(0,Math.min(slides.length-1,i));
+    setBuilds(slides[cur],!!fromEnd);
+    render();
   }
-
-  function prev() {
-    goTo((current - 1 + TOTAL) % TOTAL);
+  function step(dir){
+    var sl=slides[cur], bs=builds(sl);
+    if(dir>0){
+      var hid=bs.filter(function(e){return e.style.opacity!=='1'});
+      if(hid.length){var n=Math.min.apply(null,hid.map(function(e){return +e.getAttribute('data-b')}));hid.forEach(function(e){if(+e.getAttribute('data-b')===n)e.style.opacity='1'});return}
+    }else{
+      var vis=bs.filter(function(e){return e.style.opacity==='1'});
+      if(vis.length){var m=Math.max.apply(null,vis.map(function(e){return +e.getAttribute('data-b')}));vis.forEach(function(e){if(+e.getAttribute('data-b')===m)e.style.opacity='0'});return}
+    }
+    var i=cur+dir;
+    while(i>=0&&i<slides.length&&slides[i].hasAttribute('data-skip'))i+=dir;
+    if(i<0||i>=slides.length)return;
+    go(i,dir<0);
   }
-
-  // Keyboard nav
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+  function fromHash(){
+    var n=parseInt((location.hash||'').slice(1),10);
+    go(isNaN(n)?0:n-1,false);
+  }
+  addEventListener('resize',fit);
+  addEventListener('hashchange',function(){var n=parseInt((location.hash||'').slice(1),10);if(!isNaN(n)&&n-1!==cur)go(n-1,false)});
+  addEventListener('keydown',function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    var k=e.key;
+    if(/^[0-9]$/.test(k)){typed+=k;jump.textContent='go to '+typed+' ↵';jump.style.display='block';return}
+    if(k==='Enter'&&typed){var n=parseInt(typed,10);typed='';jump.style.display='none';if(n>=1&&n<=slides.length)go(n-1,false);e.preventDefault();return}
+    if(typed&&k==='Escape'){typed='';jump.style.display='none';return}
+    if(k==='ArrowRight'||k===' '||k==='PageDown'){step(1);e.preventDefault()}
+    else if(k==='ArrowLeft'||k==='PageUp'){step(-1);e.preventDefault()}
+    else if(k==='Home'){go(0,false);e.preventDefault()}
+    else if(k==='End'){go(slides.length-1,true);e.preventDefault()}
+    else if(k==='f'||k==='F'){
+      if(document.fullscreenElement){document.exitFullscreen()}
+      else if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(function(){})}
+    }
+    else if(k==='n'||k==='N'){notes.style.display=notes.style.display==='block'?'none':'block'}
   });
-
-  // Touch/click nav (left half = prev, right half = next)
-  document.addEventListener('click', (e) => {
-    if (e.target.closest('.nav')) return;
-    if (e.clientX < window.innerWidth / 2) prev();
-    else next();
-  });
-
-  // Init
-  counter.textContent = `1 / ${TOTAL}`;
+  fit();fromHash();
+})();
 </script>
-
 </body>
 </html>
