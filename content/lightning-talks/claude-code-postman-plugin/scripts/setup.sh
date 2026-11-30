@@ -31,7 +31,7 @@ if [ -n "${POSTMAN_API_KEY:-}" ]; then
 else
   echo "[WARN] POSTMAN_API_KEY is not set"
   echo "       Export it:  export POSTMAN_API_KEY=PMAK-your-key-here"
-  echo "       Or use OAuth during the demo:  /postman:setup"
+  echo "       Or sign in during the demo:      postman login"
 fi
 
 # 4. Clean sample-api directory

@@ -54,10 +54,11 @@ export POSTMAN_API_KEY=PMAK-your-key-here
 ```
 Add to `~/.zshrc` or `~/.bashrc` to persist across terminal sessions.
 
-**Option B: OAuth (interactive)**
-1. Run `/postman:setup` in Claude Code
+**Option B: Browser sign-in (interactive)**
+1. Run `postman login` in a terminal (the plugin installs the Postman CLI when it's missing), or let the agent prompt you the first time a task needs the cloud
 2. A browser window opens for Postman sign-in
-3. After auth, paste the callback URL back into Claude Code
+
+Local work (spec, collection, local mock) needs no account.
 
 ### Pre-demo checklist
 
@@ -283,7 +284,7 @@ The script:
 | Issue | Fix |
 |---|---|
 | Plugin not loading | `claude plugin list` to verify. Reinstall with `claude plugin install postman@claude-plugins-official` (or `npx @postman/postman-plugin@latest`) |
-| Auth expired | Re-run `/postman:setup` or refresh your API key |
+| Auth expired | Re-run `postman login` or refresh your API key |
 | Sync takes too long | The `generateCollection` call is async. Wait 15-30s. If stuck, try again. |
 | Mock server errors | Check that the collection has example responses. Re-run the mock command. |
 | "MCP server restarting" | Normal after OAuth. Wait 5 seconds and retry. |
