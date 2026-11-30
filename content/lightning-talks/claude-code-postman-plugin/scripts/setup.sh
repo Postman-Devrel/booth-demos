@@ -19,7 +19,9 @@ if claude plugin list 2>/dev/null | grep -q "postman"; then
   echo "[OK] Postman Claude Code plugin installed"
 else
   echo "[WARN] Postman plugin not found — installing..."
-  claude plugin install github:Postman-Devrel/postman-claude-code-plugin
+  # Official install path (docs: learning.postman.com/docs/postman-plugin/install/per-agent)
+  claude plugin marketplace add anthropics/claude-plugins-official || true
+  claude plugin install postman@claude-plugins-official
   echo "[OK] Postman plugin installed"
 fi
 

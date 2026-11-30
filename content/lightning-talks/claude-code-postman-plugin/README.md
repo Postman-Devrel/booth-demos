@@ -3,7 +3,7 @@
 > [Lightning talk](../../../templates/formats/lightning-talk.md) — target length **10 minutes**.
 > Delivered at booths and meetups.
 
-A repeatable ~10 minute tradeshow booth demo showcasing the [Postman Plugin for Claude Code](https://github.com/Postman-Devrel/postman-claude-code-plugin). Uses the real [Postman Liftoff Content API](https://www.postman.com/liftoff/api/content) as demo content.
+A repeatable ~10 minute tradeshow booth demo showcasing the [Postman Plugin for Claude Code](https://github.com/postmanlabs/postman-plugin) ([docs](https://learning.postman.com/docs/postman-plugin/overview)). Uses the real [Postman Liftoff Content API](https://www.postman.com/liftoff/api/content) as demo content.
 
 **The story:** Your APIs aren't ready for AI agents. The Postman Claude Code plugin takes you from bare endpoints to an AI- and production-ready API — spec generation, Postman sync, mock servers, security audit, and agent readiness scoring — all through natural language, using tools developers already love.
 
@@ -12,7 +12,7 @@ A repeatable ~10 minute tradeshow booth demo showcasing the [Postman Plugin for 
 - **Product:** Postman Claude Code Plugin
 - **Use case:** Help developers turn their APIs into AI- and production-ready services using natural language in Claude Code.
 - **Duration:** 10m
-- **CTA:** Claude Code Plugin install command and the [Building with AI learning path](https://www.postman.com/liftoff/learning-paths/building-with-ai/)
+- **CTA:** Claude Code Plugin install commands (`claude plugin install postman@claude-plugins-official`, `npx @postman/postman-plugin@latest`) and the [Building with AI learning path](https://www.postman.com/liftoff/learning-paths/building-with-ai/)
 
 ## Pre-requisites
 
@@ -21,7 +21,7 @@ A repeatable ~10 minute tradeshow booth demo showcasing the [Postman Plugin for 
 | **Claude Code** v1.0.33+ | [claude.ai/code](https://claude.ai/code) |
 | **Postman account** | [postman.com/signup](https://www.postman.com/signup) — free tier works |
 | **Postman API Key** | [Settings > API Keys](https://go.postman.co/settings/me/api-keys) — generate a key named "Claude Code" |
-| **Postman Claude Code Plugin** | `claude plugin install github:Postman-Devrel/postman-claude-code-plugin` |
+| **Postman Claude Code Plugin** | `claude plugin marketplace add anthropics/claude-plugins-official` then `claude plugin install postman@claude-plugins-official`, or `npx @postman/postman-plugin@latest` to install into every detected agent |
 
 ### Postman workspace setup
 
@@ -242,7 +242,7 @@ Is my Liftoff Content API ready for AI agents?
 
 > "AI agents are coming for your APIs. The question isn't if, it's when. The Postman plugin for Claude Code gets you ready — from zero spec to AI-ready, all through natural language."
 
-> "And this isn't just Claude Code. Postman provides plugins and skills for Cursor, Amazon Kiro, and Antigravity too — the same capabilities, in whatever tool you already use."
+> "And this isn't just Claude Code. The Postman plugin also works with Cursor, Codex, Antigravity, and GitHub Copilot CLI — the same capabilities, in whatever tool you already use."
 
 > "Open source. Free. One command."
 
@@ -282,7 +282,7 @@ The script:
 
 | Issue | Fix |
 |---|---|
-| Plugin not loading | `claude plugin list` to verify. Reinstall with `claude plugin install github:Postman-Devrel/postman-claude-code-plugin` |
+| Plugin not loading | `claude plugin list` to verify. Reinstall with `claude plugin install postman@claude-plugins-official` (or `npx @postman/postman-plugin@latest`) |
 | Auth expired | Re-run `/postman:setup` or refresh your API key |
 | Sync takes too long | The `generateCollection` call is async. Wait 15-30s. If stuck, try again. |
 | Mock server errors | Check that the collection has example responses. Re-run the mock command. |
@@ -293,7 +293,8 @@ The script:
 | Resource | Link |
 |---|---|
 | **Building with AI** learning path (CTA) | https://www.postman.com/liftoff/learning-paths/building-with-ai/ |
-| Postman Claude Code Plugin repo | https://github.com/Postman-Devrel/postman-claude-code-plugin |
+| Postman Claude Code Plugin repo | https://github.com/postmanlabs/postman-plugin |
+| Postman plugin docs | https://learning.postman.com/docs/postman-plugin/overview |
 | Postman Liftoff platform | https://www.postman.com/liftoff |
 | Postman MCP Server docs | https://learning.postman.com/docs/ai/model-context-protocol/ |
 | Claude Code Plugin module (Liftoff) | https://www.postman.com/liftoff/modules/claude-code-plugin |
