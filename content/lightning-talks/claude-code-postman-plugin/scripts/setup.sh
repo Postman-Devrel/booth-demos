@@ -19,7 +19,9 @@ if claude plugin list 2>/dev/null | grep -q "postman"; then
   echo "[OK] Postman Claude Code plugin installed"
 else
   echo "[WARN] Postman plugin not found — installing..."
-  claude plugin install github:Postman-Devrel/postman-claude-code-plugin
+  # Official install path (docs: learning.postman.com/docs/postman-plugin/install/per-agent)
+  claude plugin marketplace add anthropics/claude-plugins-official || true
+  claude plugin install postman@claude-plugins-official
   echo "[OK] Postman plugin installed"
 fi
 
@@ -29,7 +31,7 @@ if [ -n "${POSTMAN_API_KEY:-}" ]; then
 else
   echo "[WARN] POSTMAN_API_KEY is not set"
   echo "       Export it:  export POSTMAN_API_KEY=PMAK-your-key-here"
-  echo "       Or use OAuth during the demo:  /postman:setup"
+  echo "       Or sign in during the demo:      postman login"
 fi
 
 # 4. Clean sample-api directory
@@ -39,6 +41,9 @@ if [ -f "$DEMO_DIR/sample-api/openapi.yaml" ]; then
 else
   echo "[OK] sample-api/ is clean — no leftover spec"
 fi
+
+# 4b. Remove local Postman files from a previous run
+rm -rf "$DEMO_DIR/postman" "$DEMO_DIR/.postman" "$DEMO_DIR/sample-api/postman" "$DEMO_DIR/sample-api/.postman"
 
 # 5. Verify presentation exists
 if [ -f "$DEMO_DIR/presentation/index.html" ]; then

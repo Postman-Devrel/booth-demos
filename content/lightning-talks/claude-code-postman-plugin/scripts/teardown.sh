@@ -18,16 +18,14 @@ fi
 find "$DEMO_DIR/sample-api" -type f ! -name '.gitkeep' -delete 2>/dev/null
 echo "[OK] sample-api/ cleaned"
 
-# 3. Remind about Postman cloud artifacts
+# 3. Remove the local Postman files generated during the demo (collection, mock)
+rm -rf "$DEMO_DIR/postman" "$DEMO_DIR/.postman" "$DEMO_DIR/sample-api/postman" "$DEMO_DIR/sample-api/.postman"
+echo "[OK] Removed generated postman/ and .postman/ folders"
+
+# 4. Remind about Postman cloud artifacts (only if you pushed or deployed)
 echo ""
-echo "=== Manual cleanup (Postman cloud) ==="
-echo ""
-echo "Remove these from your Postman workspace if they exist:"
-echo "  - Liftoff Content API collection"
-echo "  - Liftoff Content API environment"
-echo "  - Any mock servers created during the demo"
-echo ""
+echo "=== Manual cleanup (only if you pushed to a workspace or deployed a mock) ==="
 echo "Quick way: open Claude Code and run:"
-echo '  "Delete the Liftoff Content API collection, environment, and mock server from my workspace"'
+echo '  "Delete the Liftoff Content API collection and mock from my workspace"'
 echo ""
 echo "=== Teardown complete. Run ./scripts/setup.sh before next demo. ==="
