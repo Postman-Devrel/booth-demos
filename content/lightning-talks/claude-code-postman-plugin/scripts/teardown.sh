@@ -19,7 +19,7 @@ find "$DEMO_DIR/sample-api" -type f ! -name '.gitkeep' -delete 2>/dev/null
 echo "[OK] sample-api/ cleaned"
 
 # 3. Remove the local Postman files generated during the demo (collection, mock)
-rm -rf "$DEMO_DIR/postman" "$DEMO_DIR/.postman"
+rm -rf "$DEMO_DIR/postman" "$DEMO_DIR/.postman" "$DEMO_DIR/sample-api/postman" "$DEMO_DIR/sample-api/.postman"
 echo "[OK] Removed generated postman/ and .postman/ folders"
 
 # 4. Remind about Postman cloud artifacts (only if you pushed or deployed)

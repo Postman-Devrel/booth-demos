@@ -65,7 +65,7 @@ Local work (spec, collection, local mock) needs no account.
 - [ ] Terminal open in this directory with Claude Code running
 - [ ] Font size large enough for booth audience (Cmd+= to increase)
 - [ ] Presentation open on booth monitor (`presentation/index.html`)
-- [ ] No `postman/` or `.postman/` folder left in this directory (teardown removes them)
+- [ ] No `postman/` or `.postman/` folder left in this directory or in `sample-api/` (setup and teardown remove them)
 - [ ] No `openapi.yaml` in `sample-api/` (teardown removes it; the demo generates it live)
 
 ---
@@ -143,9 +143,9 @@ _(wait for the collection and tests)_
 Create a Postman collection from sample-api/openapi.yaml, add tests to every request, and run them.
 ```
 
-**Show:** Open the new `postman/collections/` folder in the editor: one YAML file per request, with the examples and the tests. Point out that it is plain files, ready for a pull request.
+**Show:** Open the new `postman/collections/` folder in the editor (Claude may create it at the repo root or inside `sample-api/`): one YAML file per request, plus an environment file with the base URL, and the tests. Point out that it is plain files, ready for a pull request.
 
-**Show:** The test run output in the terminal. Replay: 2 requests, 14 assertions, all passing, in about 45 seconds. Claude checks status, JSON shape, required fields, unique ids and response time against the live API.
+**Show:** The test run output in the terminal. Replay with plugin 2.6.0: 2 requests, 10 assertions, all passing, in 40 to 75 seconds (14 assertions with 2.3.0). Claude checks status, JSON content type, `total` against the array length, required fields and types, and unique ids against the live API.
 
 > Local work needs no sign-in. Pushing to a Postman workspace (cloud) is a separate, optional step that asks you to sign in first. Skip it in this demo.
 
@@ -171,9 +171,9 @@ Create a mock for this API from the spec, run it, and call GET /learning-paths o
 
 **Show:** The mock folder `postman/mocks/<name>/` (`config.yaml` and `default.js`), then the curl response coming back from `localhost`.
 
-> The mock serves the paths the spec declares, including the server base path (`/liftoff/api/content/learning-paths`, not `/learning-paths`). In the replay Claude worked this out on its own.
+> The mock serves the paths the spec declares, including the server base path (for example `/liftoff/api/content/learning-paths/`, not `/learning-paths`; the live API redirects to the trailing-slash form, so the generated spec may use it). In both replays Claude worked this out on its own.
 >
-> The mock replays the spec's example values, so its data is thin: 2 items while `total` says 5, the same `id` twice, `"string"` for text fields. Say so on stage, it sets up Act 5.
+> The mock invents values from the schema, so its data is thin: 2 items while `total` says 5, `"string"` as the `id`, random numbers, malformed URLs. Say so on stage, it sets up Act 5.
 
 **Optional:** To get a shareable URL, ask Claude to deploy the mock. This needs `postman login`, so only do it when you are signed in.
 
@@ -193,7 +193,7 @@ Create a mock for this API from the spec, run it, and call GET /learning-paths o
 Run the collection tests against the mock instead of the live API.
 ```
 
-**Show:** The run in the terminal. Replay result: 10 of 14 assertions pass and 4 fail, because the mock returns 2 items for a `total` of 5 and duplicate ids. Do not hide it, it is the point:
+**Show:** The run in the terminal. Replay result: with 2.6.0, 4 of 10 assertions pass and 6 fail (with 2.3.0, 10 of 14 passed). The status and content-type checks pass; `total` against the array length, the item schema (an `http://` URL) and unique ids fail, because the mock returns 2 items for a `total` of 5 and every `id` is `"string"`. Claude adds a `Mock` environment file pointing at `localhost:4510` to run the same collection. Do not hide it, it is the point:
 
 > "The same tests that passed on the real API fail on the mock. They caught that my mock doesn't behave like the real API. That is what you want from tests."
 
@@ -223,7 +223,7 @@ Is my Liftoff Content API ready for AI agents?
 
 **Show:** Walk the audience through the answer: the overall score and its bucket (Limited, Fair, Good or Excellent), then the signals the tool could not measure and the fixes Claude proposes.
 
-**Replay result:** 100/100 (Excellent) on both the spec and the collection, with 3 and 5 unmeasured signals. Claude itself pointed out that 100 overstates readiness: no documented error responses, no rate limit information, no saved examples.
+**Replay result (same with 2.3.0 and 2.6.0):** 100/100 (Excellent) on both the spec and the collection, with 3 and 5 unmeasured signals. Claude itself pointed out that 100 overstates readiness: no documented error responses, no rate limit information, no saved examples.
 
 **Do (if time allows):** Ask Claude to add the live API's real responses as examples in the spec and regenerate the mock. This fixes the data from Act 4 and the failing tests from Act 5.
 

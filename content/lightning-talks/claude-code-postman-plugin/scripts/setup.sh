@@ -43,7 +43,7 @@ else
 fi
 
 # 4b. Remove local Postman files from a previous run
-rm -rf "$DEMO_DIR/postman" "$DEMO_DIR/.postman"
+rm -rf "$DEMO_DIR/postman" "$DEMO_DIR/.postman" "$DEMO_DIR/sample-api/postman" "$DEMO_DIR/sample-api/.postman"
 
 # 5. Verify presentation exists
 if [ -f "$DEMO_DIR/presentation/index.html" ]; then
