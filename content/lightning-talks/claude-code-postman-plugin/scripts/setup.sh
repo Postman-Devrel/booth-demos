@@ -42,6 +42,9 @@ else
   echo "[OK] sample-api/ is clean — no leftover spec"
 fi
 
+# 4b. Remove local Postman files from a previous run
+rm -rf "$DEMO_DIR/postman" "$DEMO_DIR/.postman"
+
 # 5. Verify presentation exists
 if [ -f "$DEMO_DIR/presentation/index.html" ]; then
   echo "[OK] Presentation found"

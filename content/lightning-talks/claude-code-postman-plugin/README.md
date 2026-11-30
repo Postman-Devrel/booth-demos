@@ -5,7 +5,7 @@
 
 A repeatable ~10 minute tradeshow booth demo showcasing the [Postman Plugin for Claude Code](https://github.com/postmanlabs/postman-plugin) ([docs](https://learning.postman.com/docs/postman-plugin/overview)). Uses the real [Postman Liftoff Content API](https://www.postman.com/liftoff/api/content) as demo content.
 
-**The story:** Your APIs aren't ready for AI agents. The Postman Claude Code plugin takes you from bare endpoints to an AI- and production-ready API — spec generation, Postman sync, mock servers, security audit, and agent readiness scoring — all through natural language, using tools developers already love.
+**The story:** Your APIs aren't ready for AI agents. The Postman Claude Code plugin takes you from bare endpoints to an AI- and production-ready API — spec generation, a runnable collection with tests, a local mock, and agent readiness scoring — all through natural language, using tools developers already love.
 
 ## Product summary
 
@@ -25,7 +25,7 @@ A repeatable ~10 minute tradeshow booth demo showcasing the [Postman Plugin for 
 
 ### Postman workspace setup
 
-Create a dedicated workspace for the demo so cleanup is easy:
+Optional. The demo runs locally and needs no workspace. Only create one if you want to show the collection in Postman (cloud) after pushing it:
 
 1. Go to [postman.com](https://www.postman.com)
 2. Create a new **Personal** workspace named "Liftoff Booth Demo"
@@ -65,7 +65,7 @@ Local work (spec, collection, local mock) needs no account.
 - [ ] Terminal open in this directory with Claude Code running
 - [ ] Font size large enough for booth audience (Cmd+= to increase)
 - [ ] Presentation open on booth monitor (`presentation/index.html`)
-- [ ] Postman workspace is clean (no leftover collections from prior runs)
+- [ ] No `postman/` or `.postman/` folder left in this directory (teardown removes them)
 - [ ] No `openapi.yaml` in `sample-api/` (teardown removes it; the demo generates it live)
 
 ---
@@ -125,37 +125,29 @@ Call both endpoints, examine the responses, and generate an OpenAPI 3.0 spec. Sa
 
 ---
 
-### Act 3: Sync to Postman (1.5 min)
+### Act 3: Collection and Tests (2 min)
 
 #### Talk Track
 
-> "A spec on disk is good. A spec in Postman is better — now your whole team can test, document, and monitor it. And AI agents can discover it through the Postman API Network."
+> "A spec on disk is good. A collection you can run is better. The plugin turns the spec into a Postman collection, saved as plain files in the repo, so you review and commit it like any other code."
 
-_(wait for sync to complete)_
+_(wait for the collection and tests)_
 
-> "One command. Collection created, environment configured, base URL set. The API is now discoverable."
-
-> "I can search across all my Postman workspaces using plain English — and so can AI agents using the Postman MCP Server."
+> "No account, no cloud, nothing to click. The collection is a folder of YAML files next to the spec, and Claude added a test to every request."
 
 #### Click Track
 
 **Do:** Type this prompt into Claude Code:
 
 ```
-Sync my sample-api/openapi.yaml spec with Postman. Create a collection and environment for it and put in the the Liftoff Content API workspace. If this workspace doesn't exist, go ahead and create it now.
+Create a Postman collection from sample-api/openapi.yaml, add tests to every request, and run them.
 ```
 
-Wait for the async sync to complete (~15-30 seconds). Claude will poll and confirm.
+**Show:** Open the new `postman/collections/` folder in the editor: one YAML file per request, with the examples and the tests. Point out that it is plain files, ready for a pull request.
 
-**Do:** Type this follow-up:
+**Show:** The test run output in the terminal. If a test fails, that is a good moment: ask Claude to fix it live.
 
-```
-Search for the Liftoff Content API in my workspace. What endpoints does it have?
-```
-
-**Show:** Point out the endpoint list Claude returns — the audience should see the same endpoints from the browser tabs now organized in a Postman collection.
-
-**Show (payoff):** Switch to the Postman app and open the "Liftoff Booth Demo" workspace. Show the newly created collection with the two endpoints, the environment with the base URL, and the imported schema. The audience sees the real artifact — it's not just terminal output, it lives in Postman.
+> Local work needs no sign-in. Pushing to a Postman workspace (cloud) is a separate, optional step that asks you to sign in first. Skip it in this demo.
 
 ---
 
@@ -163,67 +155,57 @@ Search for the Liftoff Content API in my workspace. What endpoints does it have?
 
 #### Talk Track
 
-> "AI agents need reliable, predictable responses to test against. A mock server gives them that — and your frontend team gets to build in parallel."
+> "AI agents need reliable, predictable responses to test against. A mock gives them that, and your frontend team gets to build in parallel."
 
-_(wait for mock creation)_
+_(wait for the mock to start)_
 
-> "Claude generated realistic example responses from the schema and created a live mock server. AI agents and developers both get a stable URL with predictable responses."
-
-#### Click Track
-
-**Do:** Type this prompt into Claude Code:
-
-```
-Create a mock server for the Liftoff Content API collection. Generate example responses for all endpoints.
-```
-
-**Show:** Point out the mock server URL that Claude returns in its response.
-
-**Do:** Type this follow-up to prove it works:
-
-```
-Create  a curl command to test the mock server's GET /learning-paths endpoint. And run it.
-```
-
-**Show:** Run the curl command Claude provides (or let Claude run it) — the audience sees a real HTTP response from the mock server.
-
-**Show (payoff):** Switch to the Postman app. Open the mock server tab in the collection — show the mock URL, the configured example responses, and the server status. The audience sees the mock server is a real, running Postman resource, not just a terminal response.
-
----
-
-### Act 5: Security Audit (1.5 min)
-
-#### Talk Track
-
-> "AI agents will probe your API in ways humans never would. Security matters even more when the consumer isn't a person making judgment calls — it's an autonomous agent following instructions. And if you want your API production-ready, security can't be an afterthought."
-
-_(wait for audit to complete)_
-
-> "OWASP Top 10 scanning — authentication, rate limiting, input validation, error handling, sensitive data exposure. Each finding gets a severity score and concrete remediation. Claude can apply the fixes directly to the spec."
+> "Claude generated a mock from the spec. It is a small folder with a config and a handler, and it runs on localhost. Same idea, no infrastructure."
 
 #### Click Track
 
 **Do:** Type this prompt into Claude Code:
 
 ```
-Run a security audit on my Liftoff Content API
+Create a mock for this API from the spec, run it, and call GET /learning-paths on it with curl.
 ```
 
-**Show:** Point out the findings list as Claude outputs it — highlight the severity scores and the specific remediation steps. If time allows, ask Claude to fix one of the findings live.
+**Show:** The mock folder `postman/mocks/<name>/` (`config.yaml` and `default.js`), then the curl response coming back from `localhost`.
+
+> The mock serves the paths the spec declares, including the server base path. If the first call returns "Endpoint not defined", let Claude read the mock's startup log and fix the path.
+
+**Optional:** To get a shareable URL, ask Claude to deploy the mock. This needs `postman login`, so only do it when you are signed in.
 
 ---
 
-### Act 6: AI Agent Readiness — The Punchline (2 min)
+### Act 5: Test Against the Mock (1.5 min)
 
 #### Talk Track
 
-> "Now for the big question — the one this whole demo has been building toward. Is this API actually ready for AI agents?"
+> "Now the loop closes. The same tests that ran against the real API run against the mock, in the same command line. That is what a CI job does on every pull request."
+
+#### Click Track
+
+**Do:** Type this prompt into Claude Code:
+
+```
+Run the collection tests against the mock instead of the live API.
+```
+
+**Show:** The passing run in the terminal. If time is short, skip this act and go straight to Act 6.
+
+---
+
+### Act 6: AI Agent Readiness, the Punchline (2 min)
+
+#### Talk Track
+
+> "Now for the big question, the one this whole demo has been building toward. Is this API actually ready for AI agents?"
 
 _(wait for the readiness report)_
 
-> "This runs 48 checks across 8 pillars — discoverability, authentication complexity, error handling, pagination, idempotency, and more. It scores your API and tells you exactly what to fix."
+> "The plugin scores the spec out of 100 and tells you what an agent would trip on: missing examples, no pagination, unclear errors, no rate limit information. Each gap comes with a concrete fix."
 
-> "When we started 8 minutes ago, this API had no spec, no collection, no mock, no security review. Now we have a scored AI readiness report with a prioritized fix list. That's the journey from 'my API exists' to 'my API is AI- and production-ready.'"
+> "When we started, this API had no spec, no collection, no mock. Now it has all three, plus a score and a prioritized list of fixes. That is the journey from 'my API exists' to 'my API is ready for agents.'"
 
 #### Click Track
 
@@ -233,7 +215,11 @@ _(wait for the readiness report)_
 Is my Liftoff Content API ready for AI agents?
 ```
 
-**Show:** Walk the audience through the readiness report as it appears — point out the overall score, the 8 pillar breakdown, and the prioritized fix list. Highlight any pillar that scored low and the specific recommendation to improve it.
+**Show:** Walk the audience through the report: the overall score and its bucket (Limited, Fair, Good or Excellent), the confidence, the signals (auth, pagination, error codes, rate limiting) and the recommendations.
+
+**Do (if time allows):** Ask Claude to fix the top recommendation in the spec and score it again, so the audience sees the score move.
+
+> The exact score depends on the spec Claude generated that run. Do not promise a number on stage. Low confidence means some signals could not be measured, which is itself a good talking point.
 
 ---
 
@@ -285,8 +271,8 @@ The script:
 |---|---|
 | Plugin not loading | `claude plugin list` to verify. Reinstall with `claude plugin install postman@claude-plugins-official` (or `npx @postman/postman-plugin@latest`) |
 | Auth expired | Re-run `postman login` or refresh your API key |
-| Sync takes too long | The `generateCollection` call is async. Wait 15-30s. If stuck, try again. |
-| Mock server errors | Check that the collection has example responses. Re-run the mock command. |
+| Collection or tests missing | Check that `sample-api/openapi.yaml` exists, then re-run the Act 3 prompt. Run `postman status` to see what is set up. |
+| Mock returns "Endpoint not defined" | Call the path the spec declares, including the server base path. Check the mock's startup log for the route list. |
 | "MCP server restarting" | Normal after OAuth. Wait 5 seconds and retry. |
 
 ## Additional Resources
